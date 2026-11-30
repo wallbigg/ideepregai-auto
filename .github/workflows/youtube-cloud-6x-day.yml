@@ -1,0 +1,52 @@
+name: Codigo Zero YouTube Cloud 6x/Dia (90 Dias)
+
+on:
+  schedule:
+    # 6 videos/dia na nuvem por 90 dias (540 videos, a cada 4h = 9.600u/dia dentro da cota gratuita 10.000u/dia)
+    - cron: "37 0,4,8,12,16,20 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Testar OAuth, canal e download sem consumir cota de upload"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: codigo-zero-youtube-cloud
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-youtube-cloud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Google YouTube Data API v3 SDK
+        run: pip install -q google-api-python-client google-auth google-auth-oauthlib
+
+      - name: Publish Next Video to @codigozero14dias (Official API v3 · 90 Days)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CLOUD_DAYS: "90"
+          SOURCE_RELEASES_REPO: "wallbigg/ideepregai-auto"
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python publish_youtube_cloud.py
+
+      - name: Persist YouTube Cloud History
+        run: |
+          git config user.name "codigozero-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add youtube_cloud_history.json
+          git diff --staged --quiet || (git commit -m "chore: update youtube cloud history" && git pull --rebase origin main && git push)
