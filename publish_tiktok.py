@@ -11,6 +11,12 @@ TIKTOK_ACCESS_TOKEN = os.environ.get("TIKTOK_ACCESS_TOKEN", "").strip()
 TIKTOK_CLIENT_KEY = os.environ.get("TIKTOK_CLIENT_KEY", "").strip()
 TIKTOK_CLIENT_SECRET = os.environ.get("TIKTOK_CLIENT_SECRET", "").strip()
 TIKTOK_REFRESH_TOKEN = os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip()
+POSTIZ_API_KEY = os.environ.get("POSTIZ_API_KEY", "").strip()
+POSTIZ_API_URL = os.environ.get("POSTIZ_API_URL", "https://api.postiz.com/public/v1").strip().rstrip("/")
+POSTIZ_TIKTOK_INTEGRATION_ID = os.environ.get("POSTIZ_TIKTOK_INTEGRATION_ID", "").strip()
+UPLOAD_POST_API_KEY = os.environ.get("UPLOAD_POST_API_KEY", "").strip()
+UPLOAD_POST_USER = os.environ.get("UPLOAD_POST_USER", "").strip()
+VIDEO_PUBLIC_URL = os.environ.get("VIDEO_PUBLIC_URL", "").strip()
 
 BUILD_DIR = Path(__file__).parent / "build"
 VIDEO_FILE = BUILD_DIR / "reel_final.mp4"
@@ -90,37 +96,84 @@ def publish_via_official_api(token: str, caption: str) -> bool:
     video_bytes = VIDEO_FILE.read_bytes()
     video_size = len(video_bytes)
 
-    init_payload = {
-        "post_info": {
-            "title": caption[:2150],
-            "privacy_level": privacy,
-            "disable_duet": False,
-            "disable_comment": False,
-            "disable_stitch": False,
-        },
-        "source_info": {
-            "source": "FILE_UPLOAD",
-            "video_size": video_size,
-            "chunk_size": video_size,
-            "total_chunk_count": 1,
-        },
-    }
+    attempts = [
+        (
+            "https://open.tiktokapis.com/v2/post/publish/video/init/",
+            {
+                "post_info": {
+                    "title": caption[:2150],
+                    "privacy_level": privacy,
+                    "disable_duet": False,
+                    "disable_comment": False,
+                    "disable_stitch": False,
+                },
+                "source_info": {
+                    "source": "FILE_UPLOAD",
+                    "video_size": video_size,
+                    "chunk_size": video_size,
+                    "total_chunk_count": 1,
+                },
+            },
+            "direct_post",
+        ),
+        (
+            "https://open.tiktokapis.com/v2/post/publish/inbox/video/init/",
+            {
+                "source_info": {
+                    "source": "FILE_UPLOAD",
+                    "video_size": video_size,
+                    "chunk_size": video_size,
+                    "total_chunk_count": 1,
+                },
+            },
+            "inbox_draft",
+        ),
+    ]
+    if privacy != "SELF_ONLY":
+        attempts.insert(
+            1,
+            (
+                "https://open.tiktokapis.com/v2/post/publish/video/init/",
+                {
+                    "post_info": {
+                        "title": caption[:2150],
+                        "privacy_level": "SELF_ONLY",
+                        "disable_duet": False,
+                        "disable_comment": False,
+                        "disable_stitch": False,
+                    },
+                    "source_info": {
+                        "source": "FILE_UPLOAD",
+                        "video_size": video_size,
+                        "chunk_size": video_size,
+                        "total_chunk_count": 1,
+                    },
+                },
+                "self_only_unaudited",
+            ),
+        )
 
-    req = urllib.request.Request(
-        "https://open.tiktokapis.com/v2/post/publish/video/init/",
-        data=json.dumps(init_payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json; charset=UTF-8",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            init_resp = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        print(f"TikTok API init error ({exc.code}): {body[:320]}")
+    init_resp = None
+    for endpoint, init_payload, mode_name in attempts:
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(init_payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                init_resp = json.loads(resp.read().decode("utf-8"))
+                print(f"TikTok init OK via modo '{mode_name}'.")
+                break
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            print(f"TikTok API init aviso [{mode_name}] ({exc.code}): {body[:260]}")
+            continue
+    if not init_resp:
         return False
 
     data = init_resp.get("data") or {}
@@ -180,20 +233,106 @@ def publish_via_official_api(token: str, caption: str) -> bool:
     return True
 
 
+def publish_via_postiz(caption: str) -> bool:
+    """Publica no TikTok via Postiz API open-source (gitroomhq/postiz-app)."""
+    if not (POSTIZ_API_KEY and POSTIZ_TIKTOK_INTEGRATION_ID and VIDEO_PUBLIC_URL):
+        return False
+    payload = {
+        "type": "now",
+        "shortLink": False,
+        "posts": [
+            {
+                "integration": {"id": POSTIZ_TIKTOK_INTEGRATION_ID},
+                "value": [
+                    {
+                        "content": caption[:2150],
+                        "image": [{"path": VIDEO_PUBLIC_URL}],
+                    }
+                ],
+                "settings": {"__type": "tiktok", "privacy_level": "PUBLIC_TO_EVERYONE"},
+            }
+        ],
+    }
+    req = urllib.request.Request(
+        f"{POSTIZ_API_URL}/posts",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": POSTIZ_API_KEY, "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            out = resp.read().decode("utf-8", errors="replace")
+            TIKTOK_MARKER.write_text("postiz", encoding="utf-8")
+            print(f"Publicado no TikTok via Postiz (HTTP {resp.status}): {out[:200]}")
+            return True
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        print(f"Postiz TikTok error ({exc.code}): {body[:260]}")
+        return False
+
+
+def publish_via_upload_post(caption: str) -> bool:
+    """Publica no TikTok via Upload-Post API (Upload-Post/upload-post-action)."""
+    if not (UPLOAD_POST_API_KEY and UPLOAD_POST_USER and VIDEO_PUBLIC_URL):
+        return False
+    boundary = "----CodigoZeroBoundary98765"
+    fields = [
+        ("user", UPLOAD_POST_USER),
+        ("title", caption[:2150]),
+        ("video", VIDEO_PUBLIC_URL),
+        ("platform[]", "tiktok"),
+    ]
+    body_parts = []
+    for k, v in fields:
+        body_parts.append(
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
+        )
+    body_parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    req = urllib.request.Request(
+        "https://api.upload-post.com/api/upload",
+        data=b"".join(body_parts),
+        headers={
+            "Authorization": f"Apikey {UPLOAD_POST_API_KEY}",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            out = resp.read().decode("utf-8", errors="replace")
+            TIKTOK_MARKER.write_text("upload-post", encoding="utf-8")
+            print(f"Publicado no TikTok via Upload-Post (HTTP {resp.status}): {out[:200]}")
+            return True
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        print(f"Upload-Post TikTok error ({exc.code}): {body[:260]}")
+        return False
+
+
 def main() -> None:
     if TIKTOK_MARKER.exists():
         TIKTOK_MARKER.unlink()
 
+    caption = _load_caption()
     token = _refresh_tiktok_token()
-    if not token:
-        print(
-            "TIKTOK_ACCESS_TOKEN ausente nos GitHub Secrets. "
-            "Vídeo pronto em build/reel_final.mp4 + build/caption_tiktok.txt no GitHub Release."
-        )
+    if token:
+        publish_via_official_api(token, caption)
         sys.exit(0)
 
-    caption = _load_caption()
-    publish_via_official_api(token, caption)
+    if POSTIZ_API_KEY and POSTIZ_TIKTOK_INTEGRATION_ID:
+        publish_via_postiz(caption)
+        sys.exit(0)
+
+    if UPLOAD_POST_API_KEY and UPLOAD_POST_USER:
+        publish_via_upload_post(caption)
+        sys.exit(0)
+
+    print(
+        "Nenhum conector TikTok configurado nos GitHub Secrets "
+        "(aceita TIKTOK_ACCESS_TOKEN/TIKTOK_REFRESH_TOKEN oficial, POSTIZ_API_KEY+POSTIZ_TIKTOK_INTEGRATION_ID "
+        "ou UPLOAD_POST_API_KEY+UPLOAD_POST_USER). "
+        "Vídeo pronto em build/reel_final.mp4 + build/caption_tiktok.txt no GitHub Release."
+    )
     sys.exit(0)
 
 
