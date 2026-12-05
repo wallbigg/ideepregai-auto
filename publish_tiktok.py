@@ -328,7 +328,7 @@ def main() -> None:
         sys.exit(0)
 
     print(
-        "Nenhum conector TikTok configurado nos GitHub Secrets "
+        "::warning::TIKTOK_SECRETS_PENDENTES — Nenhum conector TikTok configurado nos GitHub Secrets "
         "(aceita TIKTOK_ACCESS_TOKEN/TIKTOK_REFRESH_TOKEN oficial, POSTIZ_API_KEY+POSTIZ_TIKTOK_INTEGRATION_ID "
         "ou UPLOAD_POST_API_KEY+UPLOAD_POST_USER). "
         "Vídeo pronto em build/reel_final.mp4 + build/caption_tiktok.txt no GitHub Release."

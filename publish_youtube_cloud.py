@@ -56,10 +56,10 @@ def get_youtube_client():
 
     if not (client_id and client_secret and refresh_token):
         print(
-            "YOUTUBE_SECRETS_PENDENTES: cadastre YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET e YOUTUBE_REFRESH_TOKEN "
+            "::error::YOUTUBE_SECRETS_PENDENTES: cadastre YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET e YOUTUBE_REFRESH_TOKEN "
             "em Settings -> Secrets -> Actions deste repositório para ativar o envio automático para @codigozero14dias."
         )
-        sys.exit(0)
+        sys.exit(1)
 
     creds = Credentials(
         token=None,

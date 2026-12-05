@@ -55,15 +55,63 @@ VOICE_PROFILES = {
     },
 }
 
-# Catálogo expandido de 40+ clipes reais Mixkit HD (todos testados HTTP 200)
+# Catálogo v6 expandido: 80+ clipes reais Mixkit HD cinema noir/relacionamentos (ZERO academia/corda)
+BANNED_BROLL_IDS = {"52079", "4855", "23410", "28897"}
+
 BROLL_CATALOG = {
-    "male_night": ["16139", "4701", "34538", "50756", "35426", "4808"],
-    "male_rise": ["52079", "4855", "23410", "6734", "26532", "41859"],
-    "female_night": ["51399", "5888", "8739", "25586", "46702", "43270"],
-    "female_rise": ["4629", "42733", "28899", "6734", "26532", "41859"],
-    "mood_dark": ["4915", "2846", "28897", "28893", "28901", "40640", "41375", "4433", "20843", "46741", "17702", "4664", "939", "64"],
-    "mood_gold": ["6734", "26532", "6850", "41859", "236", "4629", "4855"],
+    "male_night": [
+        "35426", "35889", "46448", "35346", "4701", "25896",
+        "46449", "49885", "25251", "29956", "5419", "16139",
+        "35809", "16145", "34538", "50756", "4808",
+    ],
+    "male_rise": [
+        "34041", "27717", "42038", "40746", "40747", "40654",
+        "15169", "4119", "44370", "41865", "236", "4992",
+        "6734", "26532", "41859",
+    ],
+    "female_night": [
+        "25589", "47442", "4500", "6104", "42734", "4511",
+        "28729", "43270", "51399", "5888", "8739", "25586", "46702",
+    ],
+    "female_rise": [
+        "1214", "40938", "4840", "35992", "46788",
+        "4629", "42733", "28899", "15169", "4119", "41865",
+    ],
+    "phone_night": [
+        "4915", "41638", "43270", "14669", "144", "42136",
+    ],
+    "mood_dark": [
+        "49878", "41161", "40640", "41160", "6754", "1585",
+        "40689", "50992", "9700", "1148", "17536", "31942",
+        "4433", "41375", "18312", "2846", "48004", "22729",
+        "9680", "18308", "939", "4664", "4530", "3978",
+        "3026", "28893", "28901", "20843", "46741", "17702", "64",
+    ],
+    "mood_gold": [
+        "15169", "4119", "1170", "3983", "4477", "2168",
+        "44370", "9294", "7271", "48525", "41865", "41859",
+        "6734", "6850", "236", "4992", "26532",
+    ],
 }
+
+STORY_ANGLES_V6 = [
+    "o erro de visualizar o story do ex nos primeiros 5 minutos após postado",
+    "a mensagem seca de 'oi, tudo bem?' às 23h de domingo depois de 2 semanas de silêncio",
+    "o efeito neuroquímico da dopamina intermitente quando o ex dá migalha e some",
+    "a armadilha do 'vamos continuar amigos' logo após o término",
+    "o impulso de mandar um textão explicando o quanto você mudou",
+    "o ex curtindo foto antiga sua de madrugada pra testar se você ainda tá disponível",
+    "a recaída do dia 9 do contato zero quando o cortisol bate no teto",
+    "o erro de postar indireta triste nos status achando que vai gerar culpa",
+    "quando o ex pede um objeto bobo de volta só pra medir sua reação emocional",
+    "o silêncio absoluto como único sinal de alto valor que o cérebro do ex respeita",
+    "por que stalkear o novo perfil que o ex seguiu destrói 14 dias de recuperação",
+    "a diferença entre saudade real e crise de abstinência afetiva de 90 segundos",
+    "o áudio de 4 minutos que quase custou toda a sua dignidade",
+    "quando o ex reaparece exatamente no dia em que você para de checar o celular",
+    "o perigo do 'encontro de despedida' que só reinicia o luto emocional",
+    "como o cérebro interpreta escassez após semanas de disponibilidade total",
+]
 
 EMPHASIS_WORDS = {
     "não", "nunca", "jamais", "pare", "silêncio", "zero", "dói", "vergonha",
@@ -116,7 +164,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Só que dessa vez... o Lucas não respondeu nada. Ele virou o celular pra baixo e foi dormir.",
-                "broll_id": "28897", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
+                "broll_id": "49878", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
                 "overlay_type": "twist_card",
                 "kicker": "A VIRADA",
                 "quote": "Dessa vez... ele não mandou nada.",
@@ -131,7 +179,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Três dias depois, quem mandou áudio de dois minutos pedindo pra conversar foi ela. Mas o Lucas já tinha voltado pro treino... e pra própria paz.",
-                "broll_id": "52079", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
+                "broll_id": "27717", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
                 "overlay_type": "twist_card",
                 "kicker": "3 DIAS DEPOIS",
                 "quote": "O jogo virou no silêncio.",
@@ -278,7 +326,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Em catorze dias ele secou a mente, voltou a treinar pesado e recuperou o respeito que nenhum discurso compraria.",
-                "broll_id": "4855", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
+                "broll_id": "34041", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
                 "overlay_type": "twist_card",
                 "kicker": "DIA 14",
                 "quote": "Postura vale mais que mil argumentos.",
@@ -410,7 +458,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "No último segundo... a Marina deslizou o dedo pra esquerda e apagou o áudio inteiro.",
-                "broll_id": "28897", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
+                "broll_id": "49878", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
                 "overlay_type": "twist_card",
                 "kicker": "O SEGUNDO DECISIVO",
                 "quote": "Ela arrastou pra esquerda e apagou tudo.",
@@ -453,7 +501,7 @@ CURATED_STORIES = [
         "scenes": [
             {
                 "spoken": "Na primeira semana depois do término, o Bruno saiu com os amigos e jurou que já tinha superado.",
-                "broll_id": "23410", "grade": "night_mood", "camera": "push_in", "fx": "none",
+                "broll_id": "35889", "grade": "night_mood", "camera": "push_in", "fx": "none",
                 "overlay_type": "hook_cinema",
                 "stamp": "SEMANA 01 • A ILUSÃO",
                 "title": "ELE ACHOU QUE JÁ TINHA SUPERADO.",
@@ -499,7 +547,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Na semana seguinte, o barulho na mente baixou. O foco no trabalho e no treino voltou, e o Bruno recuperou o próprio eixo.",
-                "broll_id": "52079", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
+                "broll_id": "27717", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
                 "overlay_type": "twist_card",
                 "kicker": "SEMANA 03",
                 "quote": "Cabeça fria. Rotina no eixo.",
@@ -623,7 +671,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Só que existe um segredo biológico que quase ninguém te contou antes de você apertar enviar.",
-                "broll_id": "28897", "grade": "night_mood", "camera": "pan_right", "fx": "none",
+                "broll_id": "49878", "grade": "night_mood", "camera": "pan_right", "fx": "none",
                 "overlay_type": "neuro_hud",
                 "tag": "FATO QUÍMICO • REGRA 90–15",
                 "main": "A onda aguda de adrenalina no sangue dura apenas 90 segundos.",
@@ -703,7 +751,7 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Na quarta semana... quando o telefone tocou outra vez, o Thiago respirou fundo e encerrou com classe.",
-                "broll_id": "28897", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
+                "broll_id": "49878", "grade": "night_mood", "camera": "push_in", "fx": "dark_drop", "sfx": "twist",
                 "overlay_type": "twist_card",
                 "kicker": "O CORTE LIMPO",
                 "quote": "'Não consigo ser só seu amigo agora. Fica bem.'",
@@ -711,14 +759,14 @@ CURATED_STORIES = [
             },
             {
                 "spoken": "Sem xingar, sem cobrar e sem olhar pra trás. Ele tirou o acesso gratuito que ela tinha à energia dele.",
-                "broll_id": "23410", "grade": "night_mood", "camera": "pan_left", "fx": "none",
+                "broll_id": "35889", "grade": "night_mood", "camera": "pan_left", "fx": "none",
                 "overlay_type": "neuro_hud",
                 "tag": "RETOMADA DE EIXO",
                 "main": "Dignidade volta no instante em que você fecha a porta certa.",
             },
             {
                 "spoken": "Em catorze dias o peso saiu das costas dele. Dormiu inteiro, retomou os projetos e voltou a se olhar com respeito no espelho.",
-                "broll_id": "4855", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
+                "broll_id": "34041", "grade": "warm_gold", "camera": "push_in", "fx": "warm_flash",
                 "overlay_type": "twist_card",
                 "kicker": "RESULTADO",
                 "quote": "Respeito próprio não se negocia.",
@@ -819,7 +867,7 @@ CURATED_STORIES = [
         "scenes": [
             {
                 "spoken": "O Mateus segurou firme o dia inteiro: trabalhou, treinou pesado e não olhou uma única foto dela.",
-                "broll_id": "52079", "grade": "night_mood", "camera": "push_in", "fx": "none",
+                "broll_id": "27717", "grade": "night_mood", "camera": "push_in", "fx": "none",
                 "overlay_type": "hook_cinema",
                 "stamp": "DIA 08 • 23:40",
                 "title": "DE DIA ELE ERA UMA ROCHA.",
@@ -994,21 +1042,108 @@ def resolve_voice_gender(story: dict, history: dict) -> str:
     return "masculino" if last_vg == "feminino" else "feminino"
 
 
-def _validate_v5_story(parsed: dict) -> bool:
-    if not all(parsed.get(k) for k in ("topic", "audience", "music_bed", "emotion_direction", "scenes", "caption")):
-        return False
+def _pick_category_for_scene(idx: int, sc: dict, audience: str) -> list[str]:
+    ov = (sc.get("overlay_type") or "").lower()
+    grade = (sc.get("grade") or "night_mood").lower()
+    if ov in ("phone_lockscreen", "whatsapp_draft"):
+        return ["phone_night", "male_night" if audience == "masculino" else "female_night", "mood_dark"]
+    if grade == "warm_gold" or idx >= 6:
+        if audience == "masculino":
+            return ["male_rise", "mood_gold"]
+        if audience == "feminino":
+            return ["female_rise", "mood_gold"]
+        return ["mood_gold", "male_rise", "female_rise"]
+    if idx in (0, 3):
+        if audience == "masculino":
+            return ["male_night", "mood_dark"]
+        if audience == "feminino":
+            return ["female_night", "mood_dark"]
+        return ["mood_dark", "male_night", "female_night"]
+    return ["mood_dark", "male_night" if audience == "masculino" else "female_night"]
+
+
+def assign_fresh_broll(story: dict, history: dict) -> dict:
+    """Garante 8 clipes 100% únicos sem repetir os últimos 6 vídeos e bloqueia clipes banidos (ex: 52079 corda)."""
+    posted = history.get("posted", [])
+    recent_used: set[str] = set()
+    for item in posted[-6:]:
+        for cid in (item.get("broll_used") or []):
+            recent_used.add(str(cid))
+    very_recent: set[str] = set()
+    for item in posted[-2:]:
+        for cid in (item.get("broll_used") or []):
+            very_recent.add(str(cid))
+
+    audience = story.get("audience", "ambos")
+    all_valid = [cid for lst in BROLL_CATALOG.values() for cid in lst if cid not in BANNED_BROLL_IDS]
+    chosen_in_video: set[str] = set()
+    scenes_copy = []
+    for idx, sc in enumerate(story.get("scenes", [])):
+        sc_new = dict(sc)
+        cur_id = str(sc_new.get("broll_id") or "").strip()
+        # Keep only if valid, not banned, not used in this video, AND not used in last 6 videos
+        if cur_id and cur_id in all_valid and cur_id not in BANNED_BROLL_IDS and cur_id not in chosen_in_video and cur_id not in recent_used:
+            picked = cur_id
+        else:
+            cats = _pick_category_for_scene(idx, sc_new, audience)
+            pool = []
+            for c in cats:
+                for cid in BROLL_CATALOG.get(c, []):
+                    if cid not in BANNED_BROLL_IDS and cid not in pool:
+                        pool.append(cid)
+            fresh_pool = [cid for cid in pool if cid not in chosen_in_video and cid not in recent_used]
+            if not fresh_pool:
+                fresh_pool = [cid for cid in all_valid if cid not in chosen_in_video and cid not in recent_used]
+            if not fresh_pool:
+                fresh_pool = [cid for cid in pool if cid not in chosen_in_video and cid not in very_recent]
+            if not fresh_pool:
+                fresh_pool = [cid for cid in all_valid if cid not in chosen_in_video]
+            picked = random.choice(fresh_pool)
+        sc_new["broll_id"] = picked
+        # Rotate varied Netflix noir color grades on dark scenes for visual freshness
+        if sc_new.get("grade") == "night_mood" and idx in (2, 4, 5):
+            sc_new["grade"] = random.choice(["night_mood", "noir_crimson", "cold_petrol"])
+        chosen_in_video.add(picked)
+        scenes_copy.append(sc_new)
+
+    out = dict(story)
+    out["scenes"] = scenes_copy
+    return out
+
+
+def _validate_v5_story(parsed: dict) -> tuple[bool, str]:
+    if not isinstance(parsed, dict):
+        return False, "payload nao e dict"
+    for k in ("topic", "audience", "scenes", "caption"):
+        if not parsed.get(k):
+            return False, f"campo obrigatorio ausente: {k}"
     if parsed.get("audience") not in ("masculino", "feminino", "ambos"):
-        return False
+        parsed["audience"] = "ambos"
+    if parsed.get("music_bed") not in ("cinema_piano", "cinema_strings", "cinema_ambient", "cinema_epic"):
+        parsed["music_bed"] = random.choice(["cinema_piano", "cinema_strings", "cinema_ambient", "cinema_epic"])
+    if not parsed.get("emotion_direction"):
+        parsed["emotion_direction"] = "Comece tenso e intimista, ganhe peso na virada e feche com firmeza."
     scenes = parsed.get("scenes")
     if not isinstance(scenes, list) or not (7 <= len(scenes) <= 9):
-        return False
-    valid_ids = {cid for lst in BROLL_CATALOG.values() for cid in lst}
-    for sc in scenes:
-        if not isinstance(sc, dict) or not sc.get("spoken") or not sc.get("overlay_type"):
-            return False
-        if sc.get("broll_id") not in valid_ids:
-            return False
-    return True
+        return False, f"scenes count invalido: {len(scenes) if isinstance(scenes, list) else type(scenes)}"
+    valid_ids = {cid for lst in BROLL_CATALOG.values() for cid in lst if cid not in BANNED_BROLL_IDS}
+    default_pool = sorted(valid_ids)
+    for idx, sc in enumerate(scenes):
+        if not isinstance(sc, dict) or not str(sc.get("spoken") or "").strip():
+            return False, f"cena {idx} sem spoken"
+        if not sc.get("overlay_type"):
+            sc["overlay_type"] = "twist_card"
+        # Auto-coerce int/str broll_id and repair invalid/banned IDs instead of discarding a good Gemini story!
+        cid = str(sc.get("broll_id") or "").strip()
+        if cid not in valid_ids:
+            sc["broll_id"] = random.choice(default_pool)
+        else:
+            sc["broll_id"] = cid
+        if sc.get("camera") not in ("push_in", "pan_left", "pan_right"):
+            sc["camera"] = ["push_in", "pan_left", "pan_right"][idx % 3]
+        if not sc.get("grade"):
+            sc["grade"] = "warm_gold" if idx >= 6 else "night_mood"
+    return True, "ok"
 
 
 def generate_story(history: dict, forced_audience: str = "auto") -> dict:
@@ -1021,7 +1156,7 @@ def generate_story(history: dict, forced_audience: str = "auto") -> dict:
     if unseen_curated:
         chosen = unseen_curated[0]
         print(f"Selecionada história cinema curada v5 ({target_audience}): {chosen['topic']}")
-        return chosen
+        return assign_fresh_broll(chosen, history)
 
     if GEMINI_API_KEY and os.environ.get("USE_CURATED_ONLY") != "1":
         recent = posted_topics[-25:]
@@ -1033,7 +1168,8 @@ def generate_story(history: dict, forced_audience: str = "auto") -> dict:
         prompt = f"""
 Você é roteirista de cinema e especialista em Reels virais de alta conversão para o produto CÓDIGO ZERO (Protocolo Imersivo 14 Dias, Central SOS e 16 Scripts anti-recaída pós-término; WhatsApp na bio: {WHATSAPP_DISPLAY}).
 Público desta história: {aud_guide}
-Crie um MICRO-FILME NARRATIVO DE EXATAMENTE 8 CENAS (85 a 115 palavras no total, 28 a 36 segundos falados), contando uma HISTÓRIA ENVOLVENTE do início ao fim, DIFERENTE destes temas: {recent}.
+Ângulo obrigatório inédito desta edição: **{random.choice(STORY_ANGLES_V6)}**.
+Crie um MICRO-FILME NARRATIVO DE EXATAMENTE 8 CENAS (85 a 115 palavras no total, 28 a 36 segundos falados), com gancho cinematográfico forte nos primeiros 2s, contando uma HISTÓRIA 100% INÉDITA e DIFERENTE destes temas: {recent}.
 
 Estrutura obrigatória das 8 cenas em `scenes`:
 - Cena 0: Abertura IN MEDIA RES com horário/detalhe concreto (`overlay_type`: "hook_cinema", chaves `stamp`, `title` <=36 chars CAPS, `hl` 1-2 palavras contidas em title, `hl_color` "gold"|"red", `sub` <=46 chars, `grade`: "night_mood").
@@ -1058,7 +1194,7 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.92},
         }).encode("utf-8")
-        for model in ["gemini-2.5-flash", "gemini-2.5-flash-lite"]:
+        for model in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
             for attempt in range(2):
                 try:
@@ -1068,12 +1204,15 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
                     raw = res["candidates"][0]["content"]["parts"][0]["text"].strip()
                     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I)
                     parsed = json.loads(raw)
-                    if _validate_v5_story(parsed):
+                    ok_val, reason_val = _validate_v5_story(parsed)
+                    if not ok_val:
+                        print(f"Aviso validacao Gemini ({model}): {reason_val}")
+                    if ok_val:
                         parsed["caption"] = parsed["caption"].replace("—", "-").replace("link da bio", "WhatsApp da bio")
                         for sc in parsed["scenes"]:
                             sc["spoken"] = sc["spoken"].replace("—", ",")
                         print(f"História cinema v5 ({target_audience}) criada via Gemini ({model})!")
-                        return parsed
+                        return assign_fresh_broll(parsed, history)
                 except Exception as exc:
                     print(f"Aviso Gemini história v5 ({model}, #{attempt+1}): {exc}")
                     time.sleep(1.5)
@@ -1081,7 +1220,7 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
     pool = [s for s in CURATED_STORIES if s["audience"] == target_audience] or CURATED_STORIES
     recent_set = set(posted_topics[-8:])
     fresh = [s for s in pool if s["topic"] not in recent_set] or pool
-    return random.choice(fresh)
+    return assign_fresh_broll(random.choice(fresh), history)
 
 
 def _postprocess_voice(raw_mp3: Path, out_mp3: Path) -> float:
@@ -1444,9 +1583,13 @@ def prep_cinema_shot(clip_id: str, dur_needed: float, grade: str, camera: str, o
 
     clip_dur = round(max(2.2, dur_needed + 0.3), 2)
     if grade == "warm_gold":
-        lut = "eq=contrast=1.06:saturation=1.08:gamma=1.10,colorbalance=rs=0.04:gs=0.02:bs=-0.04,vignette=PI/7"
+        lut = "eq=contrast=1.08:saturation=1.10:gamma=1.06,colorbalance=rs=0.05:gs=0.02:bs=-0.04,vignette=PI/7"
+    elif grade == "noir_crimson":
+        lut = "eq=contrast=1.14:saturation=0.88:gamma=1.02,colorbalance=rs=0.06:gs=-0.02:bs=0.02,vignette=PI/5"
+    elif grade == "cold_petrol":
+        lut = "eq=contrast=1.12:saturation=0.84:gamma=1.04,colorbalance=rs=-0.04:gs=0.01:bs=0.07,vignette=PI/5"
     else:
-        lut = "eq=contrast=1.08:saturation=0.90:gamma=1.10,colorbalance=rs=-0.02:bs=0.04,vignette=PI/6"
+        lut = "eq=contrast=1.10:saturation=0.88:gamma=1.06,colorbalance=rs=-0.02:bs=0.05,vignette=PI/6"
 
     # Movimento suave e rápido de câmera em crop vertical 1080x1920
     if camera == "pan_left":
