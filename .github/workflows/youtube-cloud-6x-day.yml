@@ -1,9 +1,7 @@
 name: Codigo Zero YouTube Cloud 6x/Dia (90 Dias)
 
 on:
-  schedule:
-    # 6 videos/dia na nuvem por 90 dias (540 videos, a cada 4h = 9.600u/dia dentro da cota gratuita 10.000u/dia)
-    - cron: "37 0,4,8,12,16,20 * * *"
+  # Agendamento automático 6x/dia roda em wallas01/codigo-zero-youtube-90d; aqui fica apenas disparo manual.
   workflow_dispatch:
     inputs:
       dry_run:
