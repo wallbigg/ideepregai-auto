@@ -2795,6 +2795,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Charon"
+    },
+    {
+      "date": "2026-12-06 13:05 UTC",
+      "topic": "Os 3 Dias no Vácuo que Acordaram a Beatriz (História Feminino #05)",
+      "audience": "feminino",
+      "voice_gender": "feminino",
+      "music_bed": "cinema_piano.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Leda"
     }
   ]
 }
