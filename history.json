@@ -2805,6 +2805,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Leda"
+    },
+    {
+      "date": "2026-12-06 13:49 UTC",
+      "topic": "A Madrugada das 02:14 do Lucas (História Masculino #01)",
+      "audience": "masculino",
+      "voice_gender": "masculino",
+      "music_bed": "cinema_piano.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "gemini-dub:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Orus+Leda"
     }
   ]
 }
