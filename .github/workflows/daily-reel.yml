@@ -44,7 +44,7 @@ jobs:
           fi
           pip install -q edge-tts faster-whisper numpy
 
-      - name: Generate Codigo Zero Cinema Storytelling v6 (Anti-Repeat 97+ Clips + Dual Voices)
+      - name: Generate Codigo Zero 2D Bean-Head Animation v7 (Stickman + Studio Dubbing)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
@@ -54,7 +54,7 @@ jobs:
         uses: softprops/action-gh-release@v3.0.4
         with:
           tag_name: cz-reel-${{ github.run_number }}-${{ github.run_attempt }}
-          name: Codigo Zero Cinema v6 #${{ github.run_number }}
+          name: Codigo Zero Bean-Head v7 #${{ github.run_number }}
           files: |
             build/reel_final.mp4
             build/caption.txt
