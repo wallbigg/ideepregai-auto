@@ -2756,6 +2756,25 @@
       ],
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Aoede"
+    },
+    {
+      "date": "2026-12-06 04:08 UTC",
+      "topic": "O Dia em que o Thiago Recusou Ser o Amigo Reserva (História Masculino #04)",
+      "audience": "masculino",
+      "voice_gender": "masculino",
+      "music_bed": "cinema_strings.mp3",
+      "broll_used": [
+        "939",
+        "17536",
+        "18312",
+        "16145",
+        "49878",
+        "35889",
+        "34041",
+        "44370"
+      ],
+      "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Enceladus"
     }
   ]
 }
