@@ -135,6 +135,23 @@
       lashes: false,
       czPin: true,
     },
+    friend: {
+      seed: 61,
+      skin: "#eab98c",
+      skinShadow: "#cc9668",
+      hair: "#2c1e18",
+      hairHi: "#5c4237",
+      hairStyle: "quiff",
+      jacket: "#2f7a5f",
+      jacketRise: "#2f7a5f",
+      accent: "#f5b73b",
+      accentRise: "#f5b73b",
+      pants: "#222634",
+      shoes: "#151722",
+      hoodie: true,
+      glasses: false,
+      lashes: false,
+    },
     brain: {
       seed: 71,
       isBrain: true,
@@ -577,6 +594,141 @@
 
       drawStageFloor(ctx, 1195, "#1d1626", "#0b0910", "rgba(245, 183, 59, 0.42)");
       drawAmbientMotes(ctx, t, "rgba(245, 183, 59, 0.52)", 22);
+
+    } else if (world === "rain_car") {
+      // Inside parked car looking through rainy night windshield with glowing neon city bokeh!
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#0b1324");
+      bg.addColorStop(0.58, "#16243d");
+      bg.addColorStop(1, "#090d17");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stylized car windshield frame & wet blurred city headlights outside
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 78, 108, 0.28)";
+      for (let i = 0; i < 6; i++) {
+        const bx = 130 + i * 168 + Math.sin(t * 0.5 + i) * 14 + px * 0.6;
+        const by = 480 + (i % 3) * 95;
+        ctx.beginPath(); ctx.arc(bx, by, 34 + (i % 2) * 16, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255, 212, 110, 0.24)";
+      for (let i = 0; i < 5; i++) {
+        const bx = 200 + i * 175 + px * 0.5;
+        const by = 540 + (i % 2) * 110;
+        ctx.beginPath(); ctx.arc(bx, by, 26 + (i % 3) * 10, 0, Math.PI * 2); ctx.fill();
+      }
+      // Heavy animated diagonal rain streaks across windshield
+      ctx.strokeStyle = "rgba(175, 222, 255, 0.42)";
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      for (let ri = 0; ri < 44; ri++) {
+        const rx = rnd(ri, 1) * W;
+        const ry = ((rnd(ri, 2) * 1200 + t * (340 + rnd(ri, 3) * 180)) % 1240) - 40;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 14, ry + 42); ctx.stroke();
+      }
+      // Car roof & side pillars framing scene
+      ctx.fillStyle = "#0e111a";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(135, 0); ctx.lineTo(65, 1195); ctx.lineTo(0, 1195); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(W, 0); ctx.lineTo(W - 135, 0); ctx.lineTo(W - 65, 1195); ctx.lineTo(W, 1195); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Steering wheel & glowing dashboard silhouette
+      ctx.fillStyle = "#141824";
+      ctx.beginPath(); ctx.roundRect(120, 1085, 840, 125, 42); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(56, 217, 245, 0.65)";
+      ctx.beginPath(); ctx.roundRect(210, 1118, 180, 32, 10); ctx.fill();
+      ctx.restore();
+
+      drawStageFloor(ctx, 1195, "#141826", "#080a10", "rgba(86, 200, 255, 0.35)");
+
+    } else if (world === "bar_neon") {
+      // Stylish Night Lounge / Bar with Warm Neon Signs & Hanging Lights
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#140d21");
+      bg.addColorStop(0.55, "#281433");
+      bg.addColorStop(1, "#0d0914");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Hanging amber pendant lamps with soft glow
+      [250, 540, 830].forEach((lx, i) => {
+        const sway = Math.sin(t * 1.4 + i) * 6;
+        const glow = ctx.createRadialGradient(lx + sway, 370, 12, lx + sway, 370, 210);
+        glow.addColorStop(0, "rgba(255, 196, 92, 0.34)");
+        glow.addColorStop(1, "rgba(255, 196, 92, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(lx + sway, 370, 210, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + sway, 330); ctx.stroke();
+        ctx.fillStyle = "#2b2038";
+        ctx.beginPath(); ctx.moveTo(lx + sway - 42, 368); ctx.lineTo(lx + sway + 42, 368); ctx.lineTo(lx + sway + 18, 328); ctx.lineTo(lx + sway - 18, 328); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      });
+
+      // Glowing Neon Sign on Back Wall ("SEXTA • 23H")
+      ctx.save();
+      ctx.translate(W * 0.5 + px * 0.5, 560);
+      ctx.strokeStyle = "rgba(255, 68, 128, 0.72)";
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-210, -48, 420, 96, 22); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 110, 155, 0.9)";
+      ctx.font = "900 34px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("OPEN • LOUNGE", 0, 2);
+      ctx.restore();
+
+      // Bar counter silhouette
+      ctx.fillStyle = "#1d1328";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 9;
+      ctx.fillRect(0, 1020, W, 175);
+      ctx.strokeRect(-10, 1020, W + 20, 18);
+
+      drawStageFloor(ctx, 1195, "#1f1229", "#0b0710", "rgba(255, 78, 136, 0.38)");
+      drawAmbientMotes(ctx, t, "rgba(255, 170, 110, 0.45)", 20);
+
+    } else if (world === "gym_focus") {
+      // Modern Dark-Gold Training Studio / Self-Rebuild Focus Environment
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#10141f");
+      bg.addColorStop(0.6, "#1b2333");
+      bg.addColorStop(1, "#0b0e15");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Dramatic diagonal motivation gym spotlights
+      const beam = ctx.createLinearGradient(180, 0, 680, 1180);
+      beam.addColorStop(0, "rgba(245, 183, 59, 0.25)");
+      beam.addColorStop(0.7, "rgba(245, 183, 59, 0.05)");
+      beam.addColorStop(1, "rgba(245, 183, 59, 0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(120, 0); ctx.lineTo(440, 0); ctx.lineTo(860, 1195); ctx.lineTo(260, 1195); ctx.closePath(); ctx.fill();
+
+      // Stylized wall mirror panels + barbell rack silhouette in background
+      ctx.save();
+      ctx.translate(px * 0.6, 0);
+      ctx.fillStyle = "rgba(180, 210, 240, 0.06)";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 7;
+      for (let m = 0; m < 3; m++) {
+        ctx.beginPath(); ctx.roundRect(95 + m * 305, 470, 275, 560, 14); ctx.fill(); ctx.stroke();
+      }
+      // Subtle dumbbell rack silhouette on left
+      ctx.fillStyle = "#131824";
+      ctx.beginPath(); ctx.roundRect(80, 990, 220, 205, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f5b73b";
+      ctx.fillRect(105, 1020, 170, 10);
+      ctx.fillRect(105, 1085, 170, 10);
+      ctx.restore();
+
+      drawStageFloor(ctx, 1195, "#19202e", "#0a0d14", "rgba(245, 183, 59, 0.42)");
+      drawAmbientMotes(ctx, t, "rgba(245, 183, 59, 0.48)", 18);
 
     } else {
       // golden_rise — Radiant Golden Sunrise & Emotional Victory!
