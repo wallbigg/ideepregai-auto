@@ -2815,6 +2815,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini-dub:gemini-2.5-flash-preview-tts",
       "tts_voice": "Orus+Leda"
+    },
+    {
+      "date": "2026-12-06 20:49 UTC",
+      "topic": "A Mensagem Apagada da Camila às 23:54 (História Feminino #01)",
+      "audience": "feminino",
+      "voice_gender": "feminino",
+      "music_bed": "cinema_piano.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "gemini-dub:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Aoede+Puck"
     }
   ]
 }
