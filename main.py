@@ -4,6 +4,7 @@ import base64
 import difflib
 import html
 import json
+import math
 import os
 import random
 import re
@@ -12,6 +13,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,31 +28,30 @@ BROLL_CACHE_DIR.mkdir(exist_ok=True)
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 WHATSAPP_DISPLAY = "(12) 99659-3222"
 
-# Vozes altamente expressivas e dramáticas no Gemini 2.5 Flash TTS (sem locutores robóticos/informativos)
+# Vozes brasileiras nativas de alta naturalidade (Gemini 2.5 Flash TTS + Multi-Speaker Dubbing + Edge Multilingual v2)
 VOICE_PROFILES = {
     "masculino": {
-        "gemini_voices": ["Enceladus", "Fenrir"],
-        "edge_voices": ["pt-BR-AntonioNeural", "pt-BR-FabioNeural"],
-        "edge_rate": "+2%",
-        "edge_pitch": "-2Hz",
+        "gemini_voices": ["Orus", "Charon", "Puck"],
+        "partner_voices": ["Aoede", "Leda", "Zephyr"],
+        "edge_voices": ["pt-BR-MacerioMultilingualNeural", "pt-BR-FabioNeural", "pt-BR-JulioNeural"],
+        "edge_rate": "+3%",
+        "edge_pitch": "+0Hz",
         "audio_profile": (
-            "AUDIO PROFILE: Ator brasileiro de 32 anos narrando uma história real e tensa de madrugada "
-            "para um curta-metragem emocional. Voz humana próxima do microfone, respiração real, "
-            "comece íntimo e intrigante, cresça com intensidade emocional no conflito, faça uma breve pausa "
-            "dramática antes da virada e feche com firmeza magnética. NUNCA soe como apresentador de jornal, "
-            "aula técnica ou robô."
+            "Fale em português brasileiro nativo (Brasil, sotaque neutro de São Paulo, zero sotaque estrangeiro). "
+            "Voz masculina jovem-adulta natural, firme, carismática e expressiva, como narrador profissional de animação viral no YouTube. "
+            "Ritmo vivo e envolvente, com emoção verdadeira no conflito, pausa natural antes da virada e clareza confiante no final."
         ),
     },
     "feminino": {
-        "gemini_voices": ["Sulafat", "Aoede", "Kore"],
-        "edge_voices": ["pt-BR-ThalitaMultilingualNeural", "pt-BR-FranciscaNeural"],
-        "edge_rate": "+2%",
+        "gemini_voices": ["Aoede", "Leda", "Zephyr"],
+        "partner_voices": ["Puck", "Orus", "Charon"],
+        "edge_voices": ["pt-BR-ThalitaMultilingualNeural", "pt-BR-FranciscaNeural", "pt-BR-GiovannaNeural"],
+        "edge_rate": "+3%",
         "edge_pitch": "+0Hz",
         "audio_profile": (
-            "AUDIO PROFILE: Atriz brasileira de 30 anos narrando uma história real intensa de madrugada "
-            "para um filme curto emocional. Voz humana calorosa e magnética, próxima do microfone, "
-            "cheia de verdade na voz, tensão no gancho, respiração natural antes da reviravolta "
-            "e clareza firme no desfecho. NUNCA soe robótica, apressada ou como comercial."
+            "Fale em português brasileiro nativo (Brasil, sotaque neutro de São Paulo, zero sotaque estrangeiro). "
+            "Voz feminina jovem-adulta natural, calorosa, envolvente e expressiva, como narradora profissional de animação viral no YouTube. "
+            "Ritmo vivo e próximo, com tensão real no conflito, pausa natural na virada e confiança leve no desfecho."
         ),
     },
 }
@@ -1166,25 +1167,23 @@ def generate_story(history: dict, forced_audience: str = "auto") -> dict:
             "ambos": "NARRATIVA UNIVERSAL EM 2ª PESSOA ('você') aplicando neurociência/psicologia real tanto para homens quanto para mulheres.",
         }[target_audience]
         prompt = f"""
-Você é roteirista de cinema e especialista em Reels virais de alta conversão para o produto CÓDIGO ZERO (Protocolo Imersivo 14 Dias, Central SOS e 16 Scripts anti-recaída pós-término; WhatsApp na bio: {WHATSAPP_DISPLAY}).
+Você é roteirista de animação 2D viral (estilo Stickman / Bean-Head cinematográfico) e especialista em Reels de alta conversão para o CÓDIGO ZERO (Protocolo Imersivo 14 Dias, Central SOS e 16 Scripts anti-recaída pós-término; WhatsApp na bio: {WHATSAPP_DISPLAY}).
 Público desta história: {aud_guide}
 Ângulo obrigatório inédito desta edição: **{random.choice(STORY_ANGLES_V6)}**.
-Crie um MICRO-FILME NARRATIVO DE EXATAMENTE 8 CENAS (85 a 115 palavras no total, 28 a 36 segundos falados), com gancho cinematográfico forte nos primeiros 2s, contando uma HISTÓRIA 100% INÉDITA e DIFERENTE destes temas: {recent}.
+Crie um EPISÓDIO ANIMADO DE EXATAMENTE 8 CENAS (85 a 115 palavras no total, 28 a 36 segundos falados), com gancho irresistível nos primeiros 2s, contando uma HISTÓRIA 100% INÉDITA e DIFERENTE destes temas: {recent}.
 
 Estrutura obrigatória das 8 cenas em `scenes`:
 - Cena 0: Abertura IN MEDIA RES com horário/detalhe concreto (`overlay_type`: "hook_cinema", chaves `stamp`, `title` <=36 chars CAPS, `hl` 1-2 palavras contidas em title, `hl_color` "gold"|"red", `sub` <=46 chars, `grade`: "night_mood").
-- Cena 1: O gatilho concreto (`overlay_type`: "phone_lockscreen", chaves `clock`, `date`, `sender`, `msg` <=48 chars, `grade`: "night_mood").
+- Cena 1: O gatilho do ex — INCLUA uma fala curta do ex entre aspas simples no `spoken` (ex: 'tá acordado?', 'oi, sumido...') para dublagem em duas vozes! (`overlay_type`: "phone_lockscreen", chaves `clock`, `date`, `sender`, `msg` <=48 chars, `grade`: "night_mood").
 - Cena 2: Conflito interno visceral (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
-- Cena 3: O erro que 90% comete (`overlay_type`: "whatsapp_draft" ou "neuro_hud", `grade`: "night_mood").
+- Cena 3: O erro que 90% comete (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
 - Cena 4: A GRANDE VIRADA (com pausa dramática!) (`overlay_type`: "twist_card", `fx`: "dark_drop", `sfx`: "twist", chaves `kicker`, `quote` <=44 chars, `sub` <=48 chars, `grade`: "night_mood").
 - Cena 5: A explicação psicológica/neurocientífica real (`overlay_type`: "neuro_hud", chaves `tag`, `main` <=64 chars, `grade`: "night_mood").
 - Cena 6: A transformação / vitória emocional (`overlay_type`: "twist_card", `fx`: "warm_flash", `grade`: "warm_gold", chaves `kicker`, `quote` <=42 chars, `sub` <=48 chars).
 - Cena 7: CTA de alta conversão mencionando "Comenta ZERO" (`overlay_type`: "ig_dm_cta", `sfx`: "cta_pop", `grade`: "warm_gold").
 
 Regras rígidas:
-- Português brasileiro humano e cinematográfico ("tá", "pra", pausas naturais com "..."). ZERO travessões "—", ZERO palestrinha chata de "passo 1, passo 2", ZERO "pare de rolar".
-- Cada cena DEVE escolher um `broll_id` ÚNICO (sem repetir ID no mesmo vídeo!) deste catálogo: {json.dumps(BROLL_CATALOG)}.
-- `camera`: alternar "push_in", "pan_left", "pan_right".
+- Português brasileiro falado, natural, vivo e rítmico ("tá", "pra", pausas naturais com "..."). ZERO travessões "—", ZERO tom robótico de palestrinha, ZERO "pare de rolar".
 - `music_bed`: um de ["cinema_piano", "cinema_strings", "cinema_ambient", "cinema_epic"].
 - `caption`: legenda magnética de alta conversão com CTA "Comenta ZERO agora ou chama no WhatsApp da bio: {WHATSAPP_DISPLAY}." e 5 hashtags.
 
@@ -1223,52 +1222,239 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
     return assign_fresh_broll(random.choice(fresh), history)
 
 
-def _postprocess_voice(raw_mp3: Path, out_mp3: Path) -> float:
-    """Remove pausas robóticas longas (>0.38s) e aplica ritmo cinematográfico ágil (1.06x) preservando timbre."""
+def _postprocess_voice(raw_audio: Path, out_wav: Path) -> float:
+    """Limpeza de estúdio SEM distorção atempo e SEM cortar respirações/finais de sílaba (48kHz WAV lossless)."""
     subprocess.check_call([
-        "ffmpeg", "-y", "-v", "error", "-i", str(raw_mp3),
+        "ffmpeg", "-y", "-v", "error", "-i", str(raw_audio),
         "-af", (
-            "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-42dB:"
-            "stop_periods=-1:stop_duration=0.38:stop_threshold=-38dB,"
-            "atempo=1.06,highpass=f=80"
+            "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-54dB,"
+            "highpass=f=70,lowpass=f=15000"
         ),
-        "-c:a", "libmp3lame", "-q:a", "2", "-ar", "44100", "-ac", "2", str(out_mp3),
+        "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out_wav),
     ])
     return float(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", str(out_mp3),
+        "-of", "default=noprint_wrappers=1:nokey=1", str(out_wav),
     ]).decode().strip())
 
 
-def synthesize_cinematic_voice(narration: str, emotion: str, voice_gender: str, out_mp3: Path, local_voice: str = "") -> tuple[float, list[dict], dict]:
-    """Voz 100% expressiva de narração cinematográfica (Enceladus/Fenrir masculino; Sulafat/Aoede feminino)."""
+def extract_voice_envelope(wav_path: Path, total_dur: float, fps: int = 30, delay: float = 0.15) -> list[float]:
+    """Extrai envelope RMS normalizado a 30fps do WAV de voz para lip-sync exato dos personagens Bean-Head."""
+    import numpy as np
+
+    n_frames = max(30, int(math.ceil(total_dur * fps)) + 4)
+    env = np.zeros(n_frames, dtype=np.float32)
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            sr = wf.getframerate()
+            n_ch = wf.getnchannels()
+            raw = wf.readframes(wf.getnframes())
+        samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        if n_ch > 1:
+            samples = samples.reshape(-1, n_ch).mean(axis=1)
+        hop = max(1, int(round(sr / fps)))
+        delay_frames = int(round(delay * fps))
+        vals = []
+        for start in range(0, len(samples), hop):
+            seg = samples[start:start + hop]
+            if seg.size == 0:
+                break
+            rms = float(np.sqrt(np.mean(seg * seg)))
+            vals.append(rms)
+        if vals:
+            arr = np.array(vals, dtype=np.float32)
+            p95 = float(np.percentile(arr, 95)) or 0.1
+            norm = np.clip(arr / max(0.03, p95), 0.0, 1.0)
+            # Suavização leve estilo animação (ataque rápido, decaimento orgânico)
+            smooth = np.zeros_like(norm)
+            cur = 0.0
+            for i, v in enumerate(norm):
+                cur = (0.68 * v + 0.32 * cur) if v > cur else (0.38 * v + 0.62 * cur)
+                smooth[i] = cur
+            for i, v in enumerate(smooth):
+                dst = i + delay_frames
+                if 0 <= dst < n_frames:
+                    env[dst] = v
+    except Exception as exc:
+        print(f"Aviso extract_voice_envelope: {exc}")
+    return [round(float(x), 3) for x in env]
+
+
+def _write_stereo_wav(path: Path, mono_samples, sr: int = 48000) -> Path:
+    import numpy as np
+
+    clipped = np.clip(mono_samples, -0.98, 0.98)
+    pcm = (clipped * 32767.0).astype(np.int16)
+    stereo = np.column_stack([pcm, pcm]).ravel()
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(stereo.tobytes())
+    return path
+
+
+def generate_cartoon_sfx(build_dir: Path) -> dict[str, Path]:
+    """Gera SFX limpos de estúdio (48kHz WAV) para notificação, transição whoosh e pop cômico."""
+    import numpy as np
+
+    sr = 48000
+    out: dict[str, Path] = {}
+
+    # 1. Notificação moderna estilo iPhone/WhatsApp (double crystal chime)
+    t1 = np.linspace(0, 0.48, int(sr * 0.48), endpoint=False)
+    n1 = np.sin(2 * np.pi * 1174.66 * t1) * np.exp(-t1 * 14.0)
+    t1b = np.maximum(0.0, t1 - 0.11)
+    n2 = (t1 >= 0.11) * (np.sin(2 * np.pi * 1567.98 * t1b) + 0.35 * np.sin(2 * np.pi * 3135.96 * t1b)) * np.exp(-t1b * 10.5)
+    out["notif"] = _write_stereo_wav(build_dir / "sfx_notif.wav", 0.55 * n1 + 0.60 * n2, sr)
+
+    # 2. Snappy cartoon whip-pan whoosh (bandpassed soft noise swell)
+    t2 = np.linspace(0, 0.34, int(sr * 0.34), endpoint=False)
+    rng = np.random.default_rng(42)
+    noise = rng.normal(0, 1, t2.size)
+    # Moving average low-pass + swept sine air core
+    kernel = np.ones(24) / 24.0
+    air = np.convolve(noise, kernel, mode="same")
+    env2 = np.sin(np.pi * (t2 / 0.34)) ** 1.6
+    sweep = np.sin(2 * np.pi * (240 + 420 * (t2 / 0.34)) * t2) * 0.25
+    out["whoosh"] = _write_stereo_wav(build_dir / "sfx_whoosh.wav", (air * 0.65 + sweep) * env2, sr)
+
+    # 3. Bubble pop limpo para reações e CTA
+    t3 = np.linspace(0, 0.16, int(sr * 0.16), endpoint=False)
+    f3 = 380.0 + 760.0 * (t3 / 0.16)
+    pop = np.sin(2 * np.pi * f3 * t3) * np.exp(-t3 * 24.0)
+    out["pop"] = _write_stereo_wav(build_dir / "sfx_pop.wav", 0.72 * pop, sr)
+
+    return out
+
+
+def _build_multispeaker_script(scenes: list[dict]) -> tuple[str | None, str]:
+    """
+    Detecta fala curta entre aspas do Ex na Cena 1 para dublagem real em 2 vozes (Narrador + Ex),
+    mantendo exatamente a mesma sequência de palavras de full_narration para sync 0.00s.
+    """
+    lines: list[str] = []
+    has_ex_line = False
+    for idx, sc in enumerate(scenes):
+        txt = sc["spoken"].strip()
+        if idx == 1 and not has_ex_line:
+            m = re.search(r"['\"]([^'\"]{3,48})['\"]", txt)
+            if m:
+                before = txt[:m.start()].strip()
+                quote = m.group(1).strip()
+                after = txt[m.end():].strip()
+                if before:
+                    lines.append(f"Narrador: {before}")
+                lines.append(f"Ex: {quote}")
+                if after:
+                    lines.append(f"Narrador: {after}")
+                has_ex_line = True
+                continue
+        lines.append(f"Narrador: {txt}")
+    if not has_ex_line:
+        return None, ""
+    return "\n".join(lines), "multi-speaker"
+
+
+def synthesize_cinematic_voice(
+    narration: str,
+    emotion: str,
+    voice_gender: str,
+    out_wav: Path,
+    local_voice: str = "",
+    scenes: list[dict] | None = None,
+) -> tuple[float, list[dict], dict]:
+    """
+    Dublagem brasileira nativa de estúdio:
+      1) Gemini 2.5 Flash TTS Multi-Speaker (Narrador + Voz do Ex!)
+      2) Gemini 2.5 Flash TTS Single-Speaker (Orus/Charon/Puck ou Aoede/Leda/Zephyr)
+      3) Edge-TTS Multilingual v2 PT-BR (MacerioMultilingualNeural / ThalitaMultilingualNeural)
+      4) Fallback offline local Windows SAPI5 (apenas para QA offline sem internet)
+    Saída lossless 48kHz WAV sem atempo e sem cortar sílabas.
+    """
     profile = VOICE_PROFILES.get(voice_gender, VOICE_PROFILES["feminino"])
     tts_info = {"tts_engine": "", "tts_voice": "", "tts_gender": voice_gender, "tts_error": None}
+    raw_wav = BUILD_DIR / "voz_raw.wav"
     raw_mp3 = BUILD_DIR / "voz_raw.mp3"
 
     if local_voice and Path(local_voice).exists():
-        shutil.copyfile(local_voice, out_mp3)
-        dur = float(subprocess.check_output([
-            "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1", str(out_mp3),
-        ]).decode().strip())
+        dur = _postprocess_voice(Path(local_voice), out_wav)
         tts_info.update({"tts_engine": "local-override", "tts_voice": Path(local_voice).name})
         return dur, [], tts_info
 
     pcm_path = BUILD_DIR / "voz_raw.pcm"
-    tts_prompt = (
-        f"{profile['audio_profile']}\n"
-        f"## DIREÇÃO DE ATUAÇÃO\n{emotion}\n"
-        "Ritmo: Português do Brasil autêntico, envolvente e cinematográfico. "
-        "Dê emoção verdadeira nas frases dramáticas, mude o tom na virada da história e termine com autoridade calorosa.\n\n"
-        f"## ROTEIRO PARA NARRAR\n{narration}"
-    )
 
     if GEMINI_API_KEY:
         models = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts"]
-        top_two = profile["gemini_voices"][:2]
-        random.shuffle(top_two)
-        voices = top_two + profile["gemini_voices"][2:]
+        voices = list(profile["gemini_voices"])
+        partners = list(profile.get("partner_voices", ["Aoede"]))
+        random.shuffle(voices)
+        random.shuffle(partners)
+
+        # ── Tentativa 1: Dublagem Multi-Speaker (Narrador + Ex) ──
+        ms_script, _ = _build_multispeaker_script(scenes or [])
+        if ms_script:
+            ms_prompt = (
+                f"Duble em português brasileiro nativo (Brasil, sotaque neutro, natural e expressivo, zero sotaque estrangeiro). "
+                f"Narrador: {profile['audio_profile']} "
+                f"Ex: voz natural e convincente de mensagem na madrugada.\n"
+                f"Direção da história: {emotion}\n\n{ms_script}"
+            )
+            narr_v = voices[0]
+            ex_v = partners[0]
+            for model in models:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+                payload = json.dumps({
+                    "contents": [{"parts": [{"text": ms_prompt}]}],
+                    "generationConfig": {
+                        "responseModalities": ["AUDIO"],
+                        "speechConfig": {
+                            "multiSpeakerVoiceConfig": {
+                                "speakerVoiceConfigs": [
+                                    {"speaker": "Narrador", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": narr_v}}},
+                                    {"speaker": "Ex", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": ex_v}}},
+                                ]
+                            }
+                        },
+                    },
+                }).encode("utf-8")
+                try:
+                    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+                    with urllib.request.urlopen(req, timeout=55) as resp:
+                        res = json.loads(resp.read().decode("utf-8"))
+                    parts = res["candidates"][0]["content"]["parts"]
+                    inline = next((p.get("inlineData") or p.get("inline_data") for p in parts if p.get("inlineData") or p.get("inline_data")), None)
+                    if not inline or not inline.get("data"):
+                        raise RuntimeError("Resposta multi-speaker sem inlineData")
+                    audio_bytes = base64.b64decode(inline["data"])
+                    if len(audio_bytes) < 12_000:
+                        raise RuntimeError("Áudio multi-speaker curto demais")
+                    mime = inline.get("mimeType") or inline.get("mime_type") or "audio/L16;rate=24000"
+                    rate_m = re.search(r"rate=(\d+)", mime)
+                    sample_rate = int(rate_m.group(1)) if rate_m else 24000
+                    pcm_path.write_bytes(audio_bytes)
+                    subprocess.check_call([
+                        "ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(sample_rate), "-ac", "1",
+                        "-i", str(pcm_path), "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(raw_wav),
+                    ])
+                    dur = _postprocess_voice(raw_wav, out_wav)
+                    if dur < 10.0 or dur > 115.0:
+                        raise RuntimeError(f"Duração multi-speaker anômala: {dur:.2f}s")
+                    tts_info.update({"tts_engine": f"gemini-dub:{model}", "tts_voice": f"{narr_v}+{ex_v}", "tts_error": None})
+                    print(f"TTS_ENGINE=gemini-multi-dub ({model}, voices={narr_v}+{ex_v}, dur={dur:.2f}s)")
+                    return dur, [], tts_info
+                except urllib.error.HTTPError as err:
+                    err_body = err.read().decode("utf-8", errors="ignore")[:220]
+                    tts_info["tts_error"] = f"multi:{model} HTTP {err.code}: {err_body}"
+                    print(f"Aviso Gemini Multi-Dub: {tts_info['tts_error']}")
+                    if err.code in (429, 500, 503):
+                        time.sleep(2)
+                except Exception as exc:
+                    tts_info["tts_error"] = f"multi:{model}: {exc}"
+                    print(f"Aviso Gemini Multi-Dub: {tts_info['tts_error']}")
+
+        # ── Tentativa 2: Single-Speaker Studio PT-BR (Gemini 2.5 Flash TTS) ──
+        tts_prompt = f"{profile['audio_profile']} Direção: {emotion}\n\n{narration}"
         for model in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
             for vname in voices:
@@ -1296,9 +1482,9 @@ def synthesize_cinematic_voice(narration: str, emotion: str, voice_gender: str, 
                     pcm_path.write_bytes(audio_bytes)
                     subprocess.check_call([
                         "ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(sample_rate), "-ac", "1",
-                        "-i", str(pcm_path), "-c:a", "libmp3lame", "-q:a", "2", "-ar", "44100", "-ac", "2", str(raw_mp3),
+                        "-i", str(pcm_path), "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(raw_wav),
                     ])
-                    dur = _postprocess_voice(raw_mp3, out_mp3)
+                    dur = _postprocess_voice(raw_wav, out_wav)
                     if dur < 10.0 or dur > 115.0:
                         raise RuntimeError(f"Duração anômala: {dur:.2f}s")
                     tts_info.update({"tts_engine": f"gemini:{model}", "tts_voice": vname, "tts_error": None})
@@ -1314,9 +1500,11 @@ def synthesize_cinematic_voice(narration: str, emotion: str, voice_gender: str, 
                     tts_info["tts_error"] = f"{model}/{vname}: {exc}"
                     print(f"Aviso Gemini TTS: {tts_info['tts_error']}")
 
-    # Edge TTS backup (sempre com ritmo cinema e fallback limpo)
+    # ── Tentativa 3: Edge-TTS Multilingual v2 PT-BR (sem pitch shift, sem atempo!) ──
     tts_text = narration.replace("...", ",")
     chosen_edge = profile["edge_voices"][0]
+    if raw_mp3.exists():
+        raw_mp3.unlink(missing_ok=True)
     for ev in profile["edge_voices"]:
         try:
             import edge_tts
@@ -1332,15 +1520,37 @@ def synthesize_cinematic_voice(narration: str, emotion: str, voice_gender: str, 
         except Exception as exc:
             print(f"Aviso edge_tts ({ev}): {exc}")
 
-    if not raw_mp3.exists() or raw_mp3.stat().st_size < 4_000:
-        tts_prefix = ["edge-tts"] if shutil.which("edge-tts") else ["uvx", "edge-tts"]
-        subprocess.check_call(tts_prefix + [
-            "--voice", chosen_edge, f"--rate={profile['edge_rate']}", "--text", tts_text, "--write-media", str(raw_mp3),
-        ])
+    if raw_mp3.exists() and raw_mp3.stat().st_size >= 4_000:
+        dur = _postprocess_voice(raw_mp3, out_wav)
+        tts_info.update({"tts_engine": "edge-tts-multilingual", "tts_voice": chosen_edge})
+        print(f"TTS_ENGINE=edge-tts ({chosen_edge}, dur={dur:.2f}s)")
+        return dur, [], tts_info
 
-    dur = _postprocess_voice(raw_mp3, out_mp3)
-    tts_info.update({"tts_engine": "edge-tts-fallback", "tts_voice": chosen_edge})
-    print(f"TTS_ENGINE=edge-tts ({chosen_edge}, dur={dur:.2f}s)")
+    # ── Tentativa 4 (offline Windows QA fallback apenas se rede bloqueada) ──
+    if os.name == "nt":
+        ps_txt = tts_text.replace("'", "''")
+        ps_cmd = (
+            "Add-Type -AssemblyName System.Speech; "
+            "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+            "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'pt*' } | Select-Object -First 1; "
+            "if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; "
+            "$s.Rate = 3; "
+            f"$s.SetOutputToWaveFile('{raw_wav}'); "
+            f"$s.Speak('{ps_txt}'); $s.Dispose()"
+        )
+        subprocess.check_call(["powershell", "-NoProfile", "-Command", ps_cmd])
+        dur = _postprocess_voice(raw_wav, out_wav)
+        tts_info.update({"tts_engine": "windows-sapi5-offline", "tts_voice": "pt-BR-SAPI5"})
+        print(f"TTS_ENGINE=windows-sapi5-offline (dur={dur:.2f}s)")
+        return dur, [], tts_info
+
+    tts_prefix = ["edge-tts"] if shutil.which("edge-tts") else ["uvx", "edge-tts"]
+    subprocess.check_call(tts_prefix + [
+        "--voice", chosen_edge, f"--rate={profile['edge_rate']}", "--text", tts_text, "--write-media", str(raw_mp3),
+    ])
+    dur = _postprocess_voice(raw_mp3, out_wav)
+    tts_info.update({"tts_engine": "edge-tts-cli", "tts_voice": chosen_edge})
+    print(f"TTS_ENGINE=edge-tts-cli ({chosen_edge}, dur={dur:.2f}s)")
     return dur, [], tts_info
 
 
@@ -1526,8 +1736,8 @@ def build_caption_chunks(words: list[dict], delay_offset: float = 0.15) -> tuple
 
     for i in range(len(chunks) - 1):
         next_start = chunks[i + 1]["start"]
-        if next_start - chunks[i]["end"] < 0.35:
-            chunks[i]["end"] = max(chunks[i]["end"], round(next_start - 0.02, 3))
+        # Garante 0.09s de folga para fade-out de 0.07s sem sobrepor duas legendas!
+        chunks[i]["end"] = min(chunks[i]["end"], round(max(chunks[i]["start"] + 0.14, next_start - 0.09), 3))
 
     html_parts: list[str] = []
     for ci, ch in enumerate(chunks):
@@ -1635,6 +1845,131 @@ def resolve_cinema_score(bed_name: str) -> Path:
     return out
 
 
+def _extract_short_quote(sc: dict, fallback: str = "") -> str:
+    msg = str(sc.get("msg") or "").strip().strip('"').strip("'")
+    if msg and len(msg) <= 44:
+        return msg
+    m = re.search(r"['\"]([^'\"]{3,42})['\"]", str(sc.get("spoken") or ""))
+    if m:
+        return m.group(1).strip()
+    return fallback
+
+
+def attach_bean_choreography(story: dict, timed_scenes: list[dict]) -> list[dict]:
+    """
+    Mapeia as 8 cenas para coreografia completa 2D Bean-Head / Stickman:
+    cenários paralaxe, 1 ou 2 personagens atuando, expressões, poses, câmera virtual e balões.
+    """
+    audience = story.get("audience", "ambos")
+    protag = "protag_f" if audience == "feminino" else "protag_m"
+    ex_role = "ex_m" if audience == "feminino" else "ex_f"
+    scenes_src = story.get("scenes", [])
+    # Extrai o horário real da história (ex: 21:30, 23:54, 02:14) para o relógio do quarto
+    clock_hint = "02:14"
+    for s0 in scenes_src[:2]:
+        m_clk = re.search(r"\b(\d{2}:\d{2})\b", f"{s0.get('clock', '')} {s0.get('stamp', '')}")
+        if m_clk:
+            clock_hint = m_clk.group(1)
+            break
+    enriched: list[dict] = []
+
+    for i, tsc in enumerate(timed_scenes):
+        sc = scenes_src[i] if i < len(scenes_src) else {}
+        otype = tsc.get("overlay_type", "twist_card")
+        row = dict(tsc)
+        row["clock_hint"] = clock_hint
+
+        if i == 0 or otype == "hook_cinema":
+            row.update({
+                "world": "bedroom_night",
+                "cam": "hook_mcu",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": protag, "x": 510, "y": 1205, "scale": 1.10, "anim": "phone_stare", "expr": "anxious", "facing": 1, "fx": "sweat", "talking": True},
+                ],
+                "bubble": None,
+            })
+        elif i == 1 or otype == "phone_lockscreen":
+            ex_quote = _extract_short_quote(sc, "Tá acordado?")
+            row.update({
+                "world": "cafe_split",
+                "cam": "two_shot_debate",
+                "speaker_idx": 1,
+                "actors": [
+                    {"role": protag, "x": 300, "y": 1205, "scale": 0.98, "anim": "phone_stare", "expr": "shock", "facing": 1, "fx": "shock", "talking": False},
+                    {"role": ex_role, "x": 780, "y": 1205, "scale": 0.98, "anim": "ego_smirk", "expr": "smug", "facing": -1, "fx": "none", "talking": True},
+                ],
+                "bubble": {"text": f"\"{ex_quote}\"", "x": 740, "y": 595, "tail": "down_right", "style": "light", "delay": 0.25},
+            })
+        elif i == 2:
+            row.update({
+                "world": "phone_trap",
+                "cam": "standoff_dutch",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": protag, "x": 540, "y": 1205, "scale": 1.10, "anim": "typing_panic", "expr": "anxious", "facing": 1, "fx": "sweat", "talking": True},
+                ],
+                "bubble": {"text": "Digitando textão...", "x": 560, "y": 575, "tail": "down", "style": "crimson", "delay": 0.35},
+            })
+        elif i == 3:
+            row.update({
+                "world": "cafe_split",
+                "cam": "two_shot_debate",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": protag, "x": 300, "y": 1205, "scale": 0.98, "anim": "heartbreak", "expr": "heartbreak", "facing": 1, "fx": "broken_heart", "talking": True},
+                    {"role": ex_role, "x": 780, "y": 1205, "scale": 0.98, "anim": "ego_smirk", "expr": "smug", "facing": -1, "fx": "ghost_ticks", "talking": False},
+                ],
+                "bubble": {"text": "Visualizado ✓✓", "x": 755, "y": 595, "tail": "down_right", "style": "dark", "delay": 0.30},
+            })
+        elif i == 4 or sc.get("sfx") == "twist":
+            row.update({
+                "world": "twist_void",
+                "cam": "twist_push",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": protag, "x": 530, "y": 1205, "scale": 1.12, "anim": "phone_flip", "expr": "determined", "facing": 0, "fx": "red_x", "talking": True},
+                ],
+                "bubble": {"text": "Dessa vez... NÃO.", "x": 540, "y": 575, "tail": "down", "style": "dark", "delay": 0.28},
+            })
+        elif i == 5 or otype == "neuro_hud":
+            row.update({
+                "world": "neuro_lab",
+                "cam": "two_shot_debate",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": "mentor", "x": 310, "y": 1205, "scale": 0.92, "anim": "neuro_explain", "expr": "determined", "facing": 1, "fx": "lightbulb", "talking": True},
+                    {"role": "brain", "x": 770, "y": 1205, "scale": 0.92, "anim": "neuro_explain", "expr": "shock", "facing": -1, "fx": "none", "talking": True},
+                ],
+                "bubble": None,
+            })
+        elif i == 6:
+            row.update({
+                "world": "golden_rise",
+                "cam": "payoff_pull",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": protag, "x": 385, "y": 1205, "scale": 1.08, "anim": "confident_rise", "expr": "confident", "facing": 1, "fx": "golden_aura", "talking": True},
+                    {"role": ex_role, "x": 820, "y": 1205, "scale": 0.85, "anim": "phone_stare", "expr": "shock", "facing": -1, "fx": "sweat", "talking": False},
+                ],
+                "bubble": {"text": "Voltei pra minha paz.", "x": 395, "y": 570, "tail": "down_left", "style": "light", "delay": 0.30},
+            })
+        else:
+            row.update({
+                "world": "golden_rise",
+                "cam": "payoff_pull",
+                "speaker_idx": 0,
+                "actors": [
+                    {"role": "mentor", "x": 335, "y": 1208, "scale": 0.98, "anim": "cta_point", "expr": "wink", "facing": 1, "fx": "golden_aura", "talking": True},
+                    {"role": protag, "x": 745, "y": 1208, "scale": 0.98, "anim": "confident_rise", "expr": "calm", "facing": -1, "fx": "none", "talking": False},
+                ],
+                "bubble": None,
+            })
+
+        enriched.append(row)
+    return enriched
+
+
 def build_scene_overlay_html(idx: int, sc: dict) -> str:
     otype = sc["overlay_type"]
     if otype == "hook_cinema":
@@ -1662,10 +1997,12 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
         return f"""
           <div class="sc-layer" id="sc-{idx}">
             <div class="lock-wrap">
-              <div class="lock-clock">{html.escape(sc.get("clock", "02:14"))}</div>
-              <div class="lock-date">{html.escape(sc.get("date", "Madrugada"))}</div>
+              <div class="lock-meta-bar">
+                <div class="lock-clock">{html.escape(sc.get("clock", "02:14"))}</div>
+                <div class="lock-date">{html.escape(sc.get("date", "Madrugada"))}</div>
+              </div>
               <div class="ios-glass-card">
-                <div class="ios-top" data-layout-ignore="true"><span>● MENSAGEM</span><span>AGORA</span></div>
+                <div class="ios-top" data-layout-ignore="true"><span>● NOTIFICAÇÃO</span><span>AGORA</span></div>
                 <div class="ios-sender">{html.escape(sc.get("sender", "Ex"))}</div>
                 <div class="ios-body">{html.escape(sc.get("msg", ""))}</div>
               </div>
@@ -1676,7 +2013,7 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
     if otype == "whatsapp_draft":
         stamp_html = f'<div class="drama-stamp">{html.escape(sc["stamp"])}</div>' if sc.get("stamp") else ""
         return f"""
-          <div class="sc-layer" id="sc-{idx}" style="justify-content:center;">
+          <div class="sc-layer" id="sc-{idx}">
             <div class="ios-glass-card">
               <div class="ios-top" data-layout-ignore="true"><span>CHAT • WHATSAPP</span><span>AO VIVO</span></div>
               <div class="ios-sender">{html.escape(sc.get("sender", ""))}</div>
@@ -1701,15 +2038,10 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
 
     if otype == "neuro_hud":
         return f"""
-          <div class="sc-layer" id="sc-{idx}" style="justify-content:center;">
+          <div class="sc-layer" id="sc-{idx}">
             <div class="neuro-hud">
               <div class="neuro-tag">{html.escape(sc.get("tag", "NEUROCIÊNCIA"))}</div>
               <div class="neuro-main">{html.escape(sc.get("main", ""))}</div>
-              <svg viewBox="0 0 600 44" width="100%" height="40">
-                <path class="hud-pulse" d="M 4 24 L 110 24 L 140 6 L 166 40 L 194 12 L 222 34 L 250 24 L 410 24 L 435 12 L 460 34 L 485 24 L 596 24"
-                  fill="none" stroke="#f5b73b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
-                  pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="105"/>
-              </svg>
             </div>
           </div>
         """
@@ -1721,8 +2053,8 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
           <div class="dm-pill">
             <div class="dm-badge">CZ</div>
             <div>
-              <div style="font-size:25px;font-weight:800;">@protocolocodigozero • agora</div>
-              <div style="font-size:23px;font-weight:600;color:#3d4049;">Protocolo 14 Dias + 16 Scripts enviados no DM</div>
+              <div style="font-size:22px;font-weight:900;">@protocolocodigozero • agora</div>
+              <div style="font-size:20px;font-weight:700;color:#3d4049;">Protocolo 14 Dias + 16 Scripts no DM</div>
             </div>
           </div>
           <div class="ig-drawer">
@@ -1730,20 +2062,20 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
             <div class="ig-row ig-new" style="opacity:0;">
               <div class="ig-av">V</div>
               <div>
-                <div style="font-size:22px;font-weight:800;">@voce • agora</div>
-                <div style="font-size:27px;font-weight:800;">ZERO</div>
+                <div style="font-size:19px;font-weight:800;">@voce • agora</div>
+                <div style="font-size:24px;font-weight:900;">ZERO</div>
               </div>
             </div>
-            <div class="ig-row" style="opacity:0.75;">
+            <div class="ig-row" style="opacity:0.78;">
               <div class="ig-av" style="background:#ff3b5c;">L</div>
               <div>
-                <div style="font-size:21px;font-weight:700;">@lucas_m • 2 min</div>
-                <div style="font-size:25px;font-weight:700;">ZERO</div>
+                <div style="font-size:19px;font-weight:700;">@lucas_m • 2 min</div>
+                <div style="font-size:23px;font-weight:800;">ZERO</div>
               </div>
             </div>
             <div class="ig-bar">
-              <div class="ig-ph" style="font-family:'JetBrains Mono',monospace;font-size:27px;font-weight:700;color:#6d707a;">Comente ZERO...</div>
-              <div class="ig-zero" style="position:absolute;left:20px;opacity:0;font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:800;color:#111216;">ZERO</div>
+              <div class="ig-ph" style="font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:800;color:#6d707a;">Comente ZERO...</div>
+              <div class="ig-zero" style="position:absolute;left:18px;opacity:0;font-family:'JetBrains Mono',monospace;font-size:25px;font-weight:900;color:#111216;">ZERO</div>
               <div class="ig-btn">Publicar</div>
             </div>
           </div>
@@ -1753,74 +2085,59 @@ def build_scene_overlay_html(idx: int, sc: dict) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Código Zero Cinema Storytelling v5")
+    parser = argparse.ArgumentParser(description="Código Zero Studio 2D Bean-Head Animation v7")
     parser.add_argument("--audience", default="auto", choices=["auto", "masculino", "feminino", "ambos"])
-    parser.add_argument("--local-voice", default="", help="MP3 local opcional para teste offline")
+    parser.add_argument("--local-voice", default="", help="Áudio local opcional para teste offline")
     parser.add_argument("--render-only", action="store_true", help="Não grava history.json (modo QA)")
     args = parser.parse_args()
 
     history = load_history()
-    print("1. Selecionando/criando micro-filme narrativo v5...")
+    print("1. Selecionando/criando roteiro animado Bean-Head v7...")
     story = generate_story(history, forced_audience=args.audience)
     voice_gender = resolve_voice_gender(story, history)
     scenes = story["scenes"]
     full_narration = " ".join(sc["spoken"].strip() for sc in scenes)
     print(f"História: {story['topic']} | Público={story['audience']} | Voz={voice_gender} | Cenas={len(scenes)}")
 
-    print("2. Sintetizando voz humana cinematográfica (Enceladus/Fenrir ou Sulafat/Aoede)...")
-    voz_path = BUILD_DIR / "voz.mp3"
+    print("2. Gravando dublagem brasileira nativa de estúdio (Multi-Speaker + 48kHz WAV lossless)...")
+    voz_path = BUILD_DIR / "voz.wav"
     voice_dur, _, tts_info = synthesize_cinematic_voice(
-        full_narration, story.get("emotion_direction", "Emocional e envolvente"),
-        voice_gender, voz_path, local_voice=args.local_voice,
+        full_narration, story.get("emotion_direction", "Emocional, natural e envolvente"),
+        voice_gender, voz_path, local_voice=args.local_voice, scenes=scenes,
     )
 
-    print("3. Alinhando 100% das palavras e cenas (0.00s drift)...")
+    print("3. Alinhando palavras, cenas e envelope 30fps para lip-sync exato...")
     words, sync_engine, preview = align_words_to_audio(full_narration, voz_path, voice_dur)
     timed_scenes, poster_at, total_dur = align_scenes_exact(scenes, words, voice_dur, delay=0.15)
-    print(f"Duração={total_dur}s | Poster={poster_at}s | Cenas={[s['start'] for s in timed_scenes]} | Sync={sync_engine}")
+    cartoon_scenes = attach_bean_choreography(story, timed_scenes)
+    voice_env = extract_voice_envelope(voz_path, total_dur, fps=30, delay=0.15)
+    print(f"Duração={total_dur}s | Poster={poster_at}s | Cenas={[s['start'] for s in cartoon_scenes]} | Sync={sync_engine} | EnvFrames={len(voice_env)}")
 
-    print("4. Preparando 8 planos reais HD Mixkit (LUT cinema + câmera viva)...")
+    print("4. Montando palco 2D Bean-Head / Stickman (zero downloads externos, 100% vetorial)...")
     hf_dir = BUILD_DIR / "hf_proj"
     assets_hf = hf_dir / "assets"
     assets_hf.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ASSETS_DIR / "bean_stage.js", assets_hf / "bean_stage.js")
 
-    shots_html: list[str] = []
-    overlays_html: list[str] = []
-    used_brolls: list[str] = []
-    fb_pool = BROLL_CATALOG["mood_dark"]
-
-    for i, tsc in enumerate(timed_scenes):
-        sc = scenes[i]
-        # A última cena continua passando suavemente atrás do End Poster translúcido até total_dur
-        vid_end = total_dur if i == len(timed_scenes) - 1 else tsc["end"]
-        vid_dur = round(max(1.2, vid_end - tsc["start"]), 2)
-        shot_file = assets_hf / f"shot{i}.mp4"
-        used_id = prep_cinema_shot(tsc["broll_id"], vid_dur, tsc["grade"], tsc["camera"], shot_file, fb_pool)
-        used_brolls.append(used_id)
-        shots_html.append(
-            f'<video id="shot{i}" class="clip shot-vid" data-start="{tsc["start"]}" '
-            f'data-duration="{vid_dur}" src="assets/shot{i}.mp4" muted playsinline></video>'
-        )
-        overlays_html.append(build_scene_overlay_html(i, sc))
-
+    overlays_html = [build_scene_overlay_html(i, scenes[i]) for i in range(len(cartoon_scenes))]
     chunks, captions_html = build_caption_chunks(words, delay_offset=0.15)
 
     tpl = (ROOT / "template.html").read_text(encoding="utf-8")
     replacements = {
         "__DURATION__": str(total_dur),
         "__POSTER_AT__": str(poster_at),
-        "__SHOTS_HTML__": "\n        ".join(shots_html),
         "__SCENES_HTML__": "\n        ".join(overlays_html),
-        "__SCENES_META_JSON__": json.dumps(timed_scenes, ensure_ascii=False),
+        "__SCENES_META_JSON__": json.dumps(cartoon_scenes, ensure_ascii=False),
         "__CAPTIONS_HTML__": captions_html,
         "__CHUNKS_JSON__": json.dumps(chunks, ensure_ascii=False),
+        "__VOICE_ENV_JSON__": json.dumps(voice_env),
     }
     for k, v in replacements.items():
         tpl = tpl.replace(k, v)
     (hf_dir / "index.html").write_text(tpl, encoding="utf-8")
 
-    print("5. Renderizando curta-metragem 1080x1920 via HyperFrames...")
-    video_no_audio = BUILD_DIR / "video_v5.mp4"
+    print("5. Renderizando animação 2D Bean-Head 1080x1920 30fps via HyperFrames...")
+    video_no_audio = BUILD_DIR / "video_v7.mp4"
     hf_cmd = (
         ["cmd", "/c", "npx", "--yes", "hyperframes", "render", ".", "--output", str(video_no_audio)]
         if os.name == "nt"
@@ -1828,64 +2145,75 @@ def main() -> None:
     )
     subprocess.check_call(hf_cmd, cwd=str(hf_dir))
 
-    print("6. Mixando trilha orquestral real com silence-drop dramático na virada e master -14 LUFS...")
+    print("6. Masterizando dublagem de estúdio + SFX cartoon/cinema + ducking (-14 LUFS)...")
     score_path = resolve_cinema_score(story.get("music_bed", "cinema_piano"))
+    cartoon_sfx = generate_cartoon_sfx(BUILD_DIR)
     sfx_riser = ASSETS_DIR / "sfx" / "riser.mp3"
     sfx_boom = ASSETS_DIR / "sfx" / "impact-boom.mp3"
     sfx_pop = ASSETS_DIR / "sfx" / "pop-back.mp3"
 
-    twist_sc = next((s for s in timed_scenes if s.get("sfx") == "twist"), timed_scenes[len(timed_scenes) // 2])
-    cta_sc = next((s for s in timed_scenes if s.get("sfx") == "cta_pop"), timed_scenes[-1])
+    twist_sc = next((s for s in cartoon_scenes if s.get("sfx") == "twist"), cartoon_scenes[len(cartoon_scenes) // 2])
+    cta_sc = next((s for s in cartoon_scenes if s.get("sfx") == "cta_pop"), cartoon_scenes[-1])
+    sc1_t = cartoon_scenes[1]["start"] if len(cartoon_scenes) > 1 else 3.0
+    sc2_t = cartoon_scenes[2]["start"] if len(cartoon_scenes) > 2 else 6.0
+    sc5_t = cartoon_scenes[5]["start"] if len(cartoon_scenes) > 5 else max(10.0, twist_sc["end"])
+    sc6_t = cartoon_scenes[6]["start"] if len(cartoon_scenes) > 6 else max(14.0, sc5_t + 3.0)
     twist_t = twist_sc["start"]
     cta_t = cta_sc["start"]
 
-    # Silence drop na trilha de música bem no segundo exato da virada!
-    drop_s = round(max(1.5, twist_t - 0.30), 2)
-    drop_e = round(min(total_dur - 1.5, twist_t + 0.38), 2)
-    fade_out_start = round(max(1.5, total_dur - 2.3), 2)
+    drop_s = round(max(1.5, twist_t - 0.28), 2)
+    drop_e = round(min(total_dur - 1.5, twist_t + 0.36), 2)
+    fade_out_start = round(max(1.5, total_dur - 2.2), 2)
 
     final_path = BUILD_DIR / "reel_final.mp4"
     cmd_mix = ["ffmpeg", "-y", "-v", "error", "-i", str(video_no_audio), "-i", str(voz_path), "-i", str(score_path)]
-    extra_inputs: list[tuple[Path, int, float]] = []
+    extra_inputs: list[tuple[Path, int, float]] = [
+        (cartoon_sfx["notif"], max(100, int((sc1_t + 0.05) * 1000)), 0.32),
+        (cartoon_sfx["whoosh"], max(100, int((sc2_t - 0.06) * 1000)), 0.22),
+        (cartoon_sfx["pop"], max(100, int((sc5_t + 0.15) * 1000)), 0.26),
+        (cartoon_sfx["whoosh"], max(100, int((sc6_t - 0.06) * 1000)), 0.24),
+    ]
     if sfx_riser.exists():
-        # Riser (2.6s) crescendo até o silêncio da virada
-        extra_inputs.append((sfx_riser, max(100, int((twist_t - 2.4) * 1000)), 0.16))
+        extra_inputs.append((sfx_riser, max(100, int((twist_t - 2.3) * 1000)), 0.14))
     if sfx_boom.exists():
-        # Impact boom profundo exatamente no retorno pós-silêncio da virada
-        extra_inputs.append((sfx_boom, max(200, int((twist_t + 0.12) * 1000)), 0.28))
+        extra_inputs.append((sfx_boom, max(200, int((twist_t + 0.08) * 1000)), 0.26))
     if sfx_pop.exists():
-        # Pop limpo no comentário ZERO da gaveta do Instagram
-        extra_inputs.append((sfx_pop, max(200, int((cta_t + 0.55) * 1000)), 0.28))
+        extra_inputs.append((sfx_pop, max(200, int((cta_t + 0.50) * 1000)), 0.26))
 
     for p, _, _ in extra_inputs:
         cmd_mix.extend(["-i", str(p)])
 
+    # Cadeia limpa de dublagem de estúdio: grave quente, sem pico sibilante em 3.2kHz, sem clipping pré-mix!
     filters = [
-        f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=150|150,"
-        f"highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=2.2,"
-        f"acompressor=threshold=-17dB:ratio=2.6:attack=6:release=60,volume=1.55,"
+        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=150|150,"
+        f"highpass=f=75,"
+        f"equalizer=f=170:t=q:w=1.2:g=1.4,"
+        f"equalizer=f=2800:t=q:w=1.5:g=-1.2,"
+        f"equalizer=f=6500:t=q:w=1.8:g=1.2,"
+        f"acompressor=threshold=-20dB:ratio=2.3:attack=10:release=110:makeup=1.0,"
+        f"loudnorm=I=-15:TP=-2.0:LRA=6,"
         f"apad=whole_dur={total_dur},asplit=2[vmain][vsc]",
-        f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:{total_dur},asetpts=PTS-STARTPTS,"
+        f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{total_dur},asetpts=PTS-STARTPTS,"
         f"volume='if(between(t,{drop_s},{drop_e}),0.04,1)':eval=frame,"
-        f"afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_start}:d=2.3,volume=0.34[bgmraw]",
-        "[bgmraw][vsc]sidechaincompress=threshold=0.032:ratio=4.5:attack=25:release=300[bgmduck]",
+        f"afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_start}:d=2.2,volume=0.26[bgmraw]",
+        "[bgmraw][vsc]sidechaincompress=threshold=0.018:ratio=5.5:attack=16:release=260[bgmduck]",
     ]
     mix_labels = ["[vmain]", "[bgmduck]"]
     for idx, (_, ms, vol) in enumerate(extra_inputs, start=3):
         lbl = f"[sfx{idx}]"
-        filters.append(f"[{idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={vol},adelay={ms}|{ms}{lbl}")
+        filters.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={vol},adelay={ms}|{ms}{lbl}")
         mix_labels.append(lbl)
 
     filters.append(
         f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=2:normalize=0,"
-        "loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]"
+        "loudnorm=I=-14:TP=-1.5:LRA=6.5,alimiter=limit=0.95[aout]"
     )
 
     cmd_mix.extend([
         "-filter_complex", ";".join(filters),
         "-map", "0:v", "-map", "[aout]",
         "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
         "-t", str(total_dur), str(final_path),
     ])
     subprocess.check_call(cmd_mix)
@@ -1899,9 +2227,9 @@ def main() -> None:
         else "Qual parte dói mais na abstinência: a madrugada ou acordar? 👇"
     )
     tt_tags = (
-        "#relacionamento #termino #contatozero #superacao #psicologia #posturamasculina #codigozero #paravoce #fyp"
+        "#relacionamento #termino #contatozero #superacao #psicologia #animacao #codigozero #paravoce #fyp"
         if story["audience"] == "masculino"
-        else "#relacionamento #termino #contatozero #amorproprio #superacao #psicologia #codigozero #paravoce #fyp"
+        else "#relacionamento #termino #contatozero #amorproprio #superacao #psicologia #animacao #codigozero #paravoce #fyp"
     )
     tiktok_caption = (
         f"{tt_question}\n\n{tt_base}\n\n"
@@ -1909,7 +2237,7 @@ def main() -> None:
     )
     (BUILD_DIR / "caption_tiktok.txt").write_text(tiktok_caption[:2150], encoding="utf-8")
     meta = {
-        "engine_version": "v5-cinema-story",
+        "engine_version": "v7-bean-head-dubbing",
         "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "topic": story["topic"],
         "audience": story["audience"],
@@ -1919,11 +2247,11 @@ def main() -> None:
         "tts_error": tts_info["tts_error"],
         "sync_engine": sync_engine,
         "music_bed": score_path.name,
-        "broll_used": used_brolls,
+        "worlds_used": [s["world"] for s in cartoon_scenes],
         "duration": total_dur,
         "poster_at": poster_at,
         "twist_silence_drop": [drop_s, drop_e],
-        "scenes_timing": [{"idx": s["idx"], "start": s["start"], "end": s["end"], "type": s["overlay_type"]} for s in timed_scenes],
+        "scenes_timing": [{"idx": s["idx"], "start": s["start"], "end": s["end"], "type": s["overlay_type"], "world": s["world"]} for s in cartoon_scenes],
         "transcribed_preview": preview,
     }
     (BUILD_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1935,12 +2263,12 @@ def main() -> None:
             "audience": story["audience"],
             "voice_gender": voice_gender,
             "music_bed": score_path.name,
-            "broll_used": used_brolls,
+            "engine_version": "v7-bean-head-dubbing",
             "tts_engine": tts_info["tts_engine"],
             "tts_voice": tts_info["tts_voice"],
         })
         save_history(history)
-    print(f"Curta-metragem Cinema v5 gerado com sucesso: {final_path}")
+    print(f"Animação 2D Bean-Head v7 gerada com sucesso: {final_path}")
 
 
 if __name__ == "__main__":
