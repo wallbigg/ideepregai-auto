@@ -1174,15 +1174,29 @@ def _ensure_product_in_story(story: dict) -> dict:
 
 
 def generate_story(history: dict, forced_audience: str = "auto") -> dict:
-    """Seleciona micro-filme curado v5 ou gera nova história cinematográfica via Gemini."""
+    """
+    Orquestrador v8: aciona PRIMEIRO o Estúdio Multi-Agente (scene_director.py —
+    Roteirista + Diretor de Cena + Crítico de Neuropsicologia de Vendas estilo FilmAgent/MovieAgent)
+    para criar histórias 100% originais vendendo o PDF Código Zero sem repetir clichês antigos!
+    """
     target_audience = choose_next_audience(history, forced_audience)
     posted_topics = [item.get("topic") or item.get("verse", "") for item in history.get("posted", [])]
 
-    # Primeiro prioriza nossas histórias cinematográficas artesanais inéditas antes de acionar LLM
+    if GEMINI_API_KEY and os.environ.get("USE_CURATED_ONLY") != "1":
+        try:
+            import scene_director
+
+            directed = scene_director.direct_episode(history, target_audience, GEMINI_API_KEY)
+            if directed:
+                return _ensure_product_in_story(directed)
+        except Exception as exc:
+            print(f"Aviso SceneDirector v8 (seguindo para fallback Gemini simples): {exc}")
+
+    # Fallback local/offline caso não haja GEMINI_API_KEY: histórias curadas com beat do PDF
     unseen_curated = [s for s in CURATED_STORIES if s["audience"] == target_audience and s["topic"] not in posted_topics]
-    if unseen_curated:
+    if unseen_curated and not GEMINI_API_KEY:
         chosen = unseen_curated[0]
-        print(f"Selecionada história cinema curada v5 ({target_audience}): {chosen['topic']}")
+        print(f"Selecionada história offline curada ({target_audience}): {chosen['topic']}")
         return _ensure_product_in_story(assign_fresh_broll(chosen, history))
 
     if GEMINI_API_KEY and os.environ.get("USE_CURATED_ONLY") != "1":
@@ -1913,6 +1927,18 @@ def attach_bean_choreography(story: dict, timed_scenes: list[dict]) -> list[dict
         row = dict(tsc)
         row["clock_hint"] = clock_hint
 
+        # Se o Agente Diretor de Cena v8 já dirigiu esta cena (world + actors), respeita 100% a direção dele!
+        if sc.get("world") and isinstance(sc.get("actors"), list) and sc["actors"]:
+            row.update({
+                "world": sc["world"],
+                "cam": sc.get("cam", "hook_mcu"),
+                "speaker_idx": sc.get("speaker_idx", 0),
+                "actors": sc["actors"],
+                "bubble": sc.get("bubble"),
+            })
+            enriched.append(row)
+            continue
+
         if i == 0 or otype == "hook_cinema":
             row.update({
                 "world": "bedroom_night",
@@ -2271,7 +2297,9 @@ def main() -> None:
     )
     (BUILD_DIR / "caption_tiktok.txt").write_text(tiktok_caption[:2150], encoding="utf-8")
     meta = {
-        "engine_version": "v7-bean-head-dubbing",
+        "engine_version": "v8-scene-director-bean-head",
+        "director_engine": story.get("director_engine", "curated-fallback"),
+        "persuasion_angle": story.get("persuasion_angle", ""),
         "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "topic": story["topic"],
         "audience": story["audience"],
