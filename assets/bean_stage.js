@@ -687,6 +687,96 @@
     ctx.restore();
   }
 
+  // ── Código Zero PDF Product Prop (Protocolo 14 Dias + 16 Scripts SOS!) ─────
+  function drawCodigoZeroPDF(ctx, x, y, scale = 1.0, t = 0, localT = 1) {
+    const pop = easeOutBack(clamp(localT / 0.32, 0, 1));
+    const floatY = Math.sin(t * 4.2) * 5;
+    ctx.save();
+    ctx.translate(x, y + floatY);
+    ctx.scale(scale * pop, scale * pop);
+
+    // Golden luxury aura behind the PDF book/guide
+    const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 135);
+    glow.addColorStop(0, "rgba(245, 183, 59, 0.68)");
+    glow.addColorStop(0.55, "rgba(245, 183, 59, 0.22)");
+    glow.addColorStop(1, "rgba(245, 183, 59, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, 135, 0, Math.PI * 2); ctx.fill();
+
+    // Subtle floating checklist page peeking behind cover
+    ctx.save();
+    ctx.translate(34, -14);
+    ctx.rotate(0.14 + Math.sin(t * 3.2) * 0.04);
+    ctx.fillStyle = "#fffcf5";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(-34, -46, 68, 92, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "900 16px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("✓ DIA 14", -24, -18);
+    ctx.fillText("✓ SOS", -24, 4);
+    ctx.fillStyle = "#1b1222";
+    ctx.fillRect(-24, 18, 44, 5);
+    ctx.fillRect(-24, 30, 36, 5);
+    ctx.restore();
+
+    // Main Obsidian & Gold PDF Cover ("CÓDIGO ZERO • PDF")
+    ctx.save();
+    ctx.rotate(-0.07 + Math.sin(t * 2.8) * 0.025);
+    // Cover shadow
+    ctx.fillStyle = "rgba(8, 6, 15, 0.55)";
+    ctx.beginPath(); ctx.roundRect(-48, -62, 104, 136, 14); ctx.fill();
+
+    // Book spine + front cover
+    const cov = ctx.createLinearGradient(-52, -68, 52, 68);
+    cov.addColorStop(0, "#1d2233");
+    cov.addColorStop(0.55, "#11131e");
+    cov.addColorStop(1, "#241d2e");
+    ctx.fillStyle = cov;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.roundRect(-52, -68, 104, 136, 14); ctx.fill(); ctx.stroke();
+
+    // Gold border trim
+    ctx.strokeStyle = "#f5b73b";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.roundRect(-43, -59, 86, 118, 9); ctx.stroke();
+
+    // Top PDF badge pill
+    ctx.fillStyle = "#ff3b5c";
+    ctx.beginPath(); ctx.roundRect(-24, -52, 48, 20, 6); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 13px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PDF", 0, -41);
+
+    // Center Gold CZ Seal
+    ctx.fillStyle = "#f5b73b";
+    ctx.beginPath(); ctx.arc(0, -10, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.font = "900 18px Inter, sans-serif";
+    ctx.fillText("CZ", 0, -9);
+
+    // Title on cover
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 15px Inter, sans-serif";
+    ctx.fillText("CÓDIGO", 0, 24);
+    ctx.fillStyle = "#f5b73b";
+    ctx.font = "900 16px Inter, sans-serif";
+    ctx.fillText("ZERO", 0, 41);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "800 10px 'JetBrains Mono', monospace";
+    ctx.fillText("16 SCRIPTS", 0, 54);
+    ctx.restore();
+
+    // Two orbiting sparkles
+    drawFourPointStar(ctx, -64, -58, 11, "#ffe47a");
+    drawFourPointStar(ctx, 68, 42, 9, "#ffe47a");
+    ctx.restore();
+  }
+
   // ── Expressive Props & Comic Reaction Emblems ──────────────────────────────
   function drawSmartphone(ctx, x, y, angle = 0, glowCol = "#4cc9ff", faceDown = false, alertRed = false) {
     ctx.save();
@@ -1604,6 +1694,29 @@
       drawSmartphone(ctx, px, py, fDir * 0.22, "#f5b73b", false, false);
       handDot(px, py + 16);
       handDot(-fDir * 64, shY + 86);
+
+    } else if (anim === "use_product") {
+      // Protagonist opens and actively USES the glowing CÓDIGO ZERO PDF right in their hands!
+      const pdfX = 96;
+      const pdfY = shY - 12;
+      drawLimb(ctx, -64, shY, -98, shY + 42, pdfX - 54, pdfY + 26, 16, INK);
+      drawLimb(ctx, 64, shY, 102, shY + 34, pdfX + 44, pdfY + 24, 16, INK);
+      if (localT > 0.16 && localT < 1.15) {
+        drawImpactBurst(ctx, pdfX, pdfY, 72 * (1 - clamp((localT - 0.18) / 0.95, 0, 0.45)), "#f5b73b");
+      }
+      drawCodigoZeroPDF(ctx, pdfX, pdfY, 1.05, t, localT);
+      handDot(pdfX - 54, pdfY + 26);
+      handDot(pdfX + 44, pdfY + 24);
+
+    } else if (anim === "hold_product_cta") {
+      // Confidently holds up the CÓDIGO ZERO PDF toward the viewer while inviting CTA!
+      const pdfX = 114;
+      const pdfY = shY - 46;
+      drawLimb(ctx, -64, shY, -104, shY + 42, -84, shY + 94, 16, INK);
+      drawLimb(ctx, 64, shY, 114, shY + 18, pdfX - 24, pdfY + 44, 16, INK);
+      drawCodigoZeroPDF(ctx, pdfX, pdfY, 1.12, t, localT);
+      handDot(-84, shY + 94);
+      handDot(pdfX - 24, pdfY + 44);
 
     } else if (anim === "phone_flip") {
       // Dramatic decisive motion flipping phone face-down with comic impact burst!
