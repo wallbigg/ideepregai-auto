@@ -1147,6 +1147,32 @@ def _validate_v5_story(parsed: dict) -> tuple[bool, str]:
     return True, "ok"
 
 
+def _ensure_product_in_story(story: dict) -> dict:
+    """Garante que 100% das histórias (Gemini ou curadas) mostrem o personagem usando o PDF Código Zero na virada."""
+    out = dict(story)
+    scenes = [dict(s) for s in out.get("scenes", [])]
+    if len(scenes) >= 5:
+        s4 = scenes[4]
+        sp4 = str(s4.get("spoken") or "").strip()
+        if not re.search(r"c[óo]digo\s*zero|pdf|protocolo|script", sp4, re.I):
+            is_f = out.get("audience") == "feminino"
+            action = (
+                "Na hora do aperto, ela abriu o PDF do Código Zero no celular e aplicou o script exato."
+                if is_f
+                else "Na hora do aperto, ele abriu o PDF do Código Zero no celular e aplicou o script exato."
+            )
+            cleaned = re.sub(r"^(S[óo]\s+que\s+dessa\s+vez[.,\s]*)", "", sp4, flags=re.I).strip()
+            if cleaned:
+                cleaned = cleaned[0].upper() + cleaned[1:]
+                s4["spoken"] = f"Só que dessa vez... {action} {cleaned}"
+            else:
+                s4["spoken"] = f"Só que dessa vez... {action}"
+            s4["kicker"] = "USOU O PDF CÓDIGO ZERO"
+            scenes[4] = s4
+    out["scenes"] = scenes
+    return out
+
+
 def generate_story(history: dict, forced_audience: str = "auto") -> dict:
     """Seleciona micro-filme curado v5 ou gera nova história cinematográfica via Gemini."""
     target_audience = choose_next_audience(history, forced_audience)
@@ -1157,7 +1183,7 @@ def generate_story(history: dict, forced_audience: str = "auto") -> dict:
     if unseen_curated:
         chosen = unseen_curated[0]
         print(f"Selecionada história cinema curada v5 ({target_audience}): {chosen['topic']}")
-        return assign_fresh_broll(chosen, history)
+        return _ensure_product_in_story(assign_fresh_broll(chosen, history))
 
     if GEMINI_API_KEY and os.environ.get("USE_CURATED_ONLY") != "1":
         recent = posted_topics[-25:]
@@ -1167,25 +1193,33 @@ def generate_story(history: dict, forced_audience: str = "auto") -> dict:
             "ambos": "NARRATIVA UNIVERSAL EM 2ª PESSOA ('você') aplicando neurociência/psicologia real tanto para homens quanto para mulheres.",
         }[target_audience]
         prompt = f"""
-Você é roteirista de animação 2D viral (estilo Stickman / Bean-Head cinematográfico) e especialista em Reels de alta conversão para o CÓDIGO ZERO (Protocolo Imersivo 14 Dias, Central SOS e 16 Scripts anti-recaída pós-término; WhatsApp na bio: {WHATSAPP_DISPLAY}).
+Você é um Diretor de Roteiro Viral (metodologia Vyral Viral Hooks + Diretor de Roteiro Viral) criando uma ANIMAÇÃO 2D BEAN-HEAD/STICKMAN de retenção 80%+ para o CÓDIGO ZERO (Protocolo 14 Dias, Central SOS e 16 Scripts; WhatsApp na bio: {WHATSAPP_DISPLAY}).
 Público desta história: {aud_guide}
 Ângulo obrigatório inédito desta edição: **{random.choice(STORY_ANGLES_V6)}**.
-Crie um EPISÓDIO ANIMADO DE EXATAMENTE 8 CENAS (85 a 115 palavras no total, 28 a 36 segundos falados), com gancho irresistível nos primeiros 2s, contando uma HISTÓRIA 100% INÉDITA e DIFERENTE destes temas: {recent}.
+Crie um EPISÓDIO ANIMADO DE EXATAMENTE 8 CENAS (90 a 120 palavras no total, 30 a 38 segundos falados), 100% INÉDITO e DIFERENTE destes temas: {recent}.
+
+LEIS OBRIGATÓRIAS DE VIRALIZAÇÃO, RETENÇÃO E CONVERSÃO (aplicar em TODAS as cenas):
+1. GANCHO EM 3 CAMADAS (Cena 0 — primeiros 2s): frase curta, específica (número/horário/situação concreta) e urgente que abre uma PONTE SUSPENSA (loop de curiosidade impossível de fechar antes da Cena 4). ZERO "olá", ZERO contexto lento, ZERO "você não vai acreditar".
+2. ESCADA DO SIM + LINGUAGEM SENSORIAL (Cenas 1–3): fale o que o corpo sente ("o estômago gela", "o dedo coça às 23:47") em ritmo STACCATO (frases curtas com pontos finais, `?` e `!` para ativar entonação viva na dublagem neural).
+3. BUCKET BRIGADES (pontes magnéticas nas Cenas 2, 3 e 4): use micro-gatilhos de continuidade ("Mas espera...", "Só que olha o erro que 90% comete...", "E é exatamente aqui que o jogo vira!").
+4. **PRODUTO DENTRO DA HISTÓRIA (OBRIGATÓRIO nas Cenas 4, 6 e 7!):** o ponto de virada do protagonista acontece **PORQUE ele abriu e usou o PDF do CÓDIGO ZERO** (Protocolo 14 Dias + 16 Scripts Anti-Vácuo + Guia de Bolso SOS) bem na hora do aperto! Mostre o personagem aplicando um passo/script do PDF Código Zero dentro da narrativa (natural e orgânico, sem soar comercial chato), fazendo o espectador querer ter o mesmo guia!
+5. PICO MOTIVACIONAL + FUTURE PACING (Cena 6): mostre o protagonista 14 dias depois de aplicar o **PDF Código Zero** — calmo, forte, no controle, enquanto o ex percebe a postura nova.
+6. FECHAMENTO DE IDENTIDADE + CTA FORTE (Cena 7): sem queda de energia, convidando quem quer usar o mesmo **PDF Código Zero (Protocolo 14 Dias + 16 Scripts)** a comentar `"ZERO"` ou chamar no link/WhatsApp da bio.
 
 Estrutura obrigatória das 8 cenas em `scenes`:
-- Cena 0: Abertura IN MEDIA RES com horário/detalhe concreto (`overlay_type`: "hook_cinema", chaves `stamp`, `title` <=36 chars CAPS, `hl` 1-2 palavras contidas em title, `hl_color` "gold"|"red", `sub` <=46 chars, `grade`: "night_mood").
-- Cena 1: O gatilho do ex — INCLUA uma fala curta do ex entre aspas simples no `spoken` (ex: 'tá acordado?', 'oi, sumido...') para dublagem em duas vozes! (`overlay_type`: "phone_lockscreen", chaves `clock`, `date`, `sender`, `msg` <=48 chars, `grade`: "night_mood").
-- Cena 2: Conflito interno visceral (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
-- Cena 3: O erro que 90% comete (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
-- Cena 4: A GRANDE VIRADA (com pausa dramática!) (`overlay_type`: "twist_card", `fx`: "dark_drop", `sfx`: "twist", chaves `kicker`, `quote` <=44 chars, `sub` <=48 chars, `grade`: "night_mood").
-- Cena 5: A explicação psicológica/neurocientífica real (`overlay_type`: "neuro_hud", chaves `tag`, `main` <=64 chars, `grade`: "night_mood").
-- Cena 6: A transformação / vitória emocional (`overlay_type`: "twist_card", `fx`: "warm_flash", `grade`: "warm_gold", chaves `kicker`, `quote` <=42 chars, `sub` <=48 chars).
-- Cena 7: CTA de alta conversão mencionando "Comenta ZERO" (`overlay_type`: "ig_dm_cta", `sfx`: "cta_pop", `grade`: "warm_gold").
+- Cena 0: Gancho scroll-stopper com Ponte Suspensa (`overlay_type`: "hook_cinema", chaves `stamp`, `title` <=36 chars CAPS, `hl` 1-2 palavras contidas em title, `hl_color` "gold"|"red", `sub` <=46 chars, `grade`: "night_mood").
+- Cena 1: O gatilho do ex — INCLUA fala curta do ex entre aspas simples no `spoken` (ex: 'tá acordado?', 'oi, sumido...') para dublagem real em DUAS VOZES! (`overlay_type`: "phone_lockscreen", chaves `clock`, `date`, `sender`, `msg` <=48 chars, `grade`: "night_mood").
+- Cena 2: Conflito visceral sensorial + Bucket Brigade (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
+- Cena 3: O erro fatal que 90% comete + tensão máxima (`overlay_type`: "whatsapp_draft", chaves `sender`, `msg` <=52 chars, `seen`, `stamp` <=20 chars CAPS, `grade`: "night_mood").
+- Cena 4: A GRANDE VIRADA COM O PRODUTO — o personagem **abre o PDF Código Zero (ou usa um dos 16 Scripts / Guia SOS)** na hora H e vence o impulso! (`overlay_type`: "twist_card", `fx`: "dark_drop", `sfx`: "twist", chaves `kicker`: "USOU O CÓDIGO ZERO", `quote` <=44 chars, `sub` <=48 chars, `grade`: "night_mood").
+- Cena 5: A explicação psicológica/neurocientífica real (dopamina/cortisol/ego) que fundamenta o método do Código Zero (`overlay_type`: "neuro_hud", chaves `tag`, `main` <=64 chars, `grade`: "night_mood").
+- Cena 6: Transformação após seguir o PDF Código Zero + Future Pacing motivacional (`overlay_type`: "twist_card", `fx`: "warm_flash", `grade`: "warm_gold", chaves `kicker`, `quote` <=42 chars, `sub` <=48 chars).
+- Cena 7: Fechamento de alta energia oferecendo o mesmo PDF Código Zero + CTA "Comenta ZERO" (`overlay_type`: "ig_dm_cta", `sfx`: "cta_pop", `grade`: "warm_gold").
 
 Regras rígidas:
-- Português brasileiro falado, natural, vivo e rítmico ("tá", "pra", pausas naturais com "..."). ZERO travessões "—", ZERO tom robótico de palestrinha, ZERO "pare de rolar".
+- Português brasileiro falado, natural, vivo e staccato ("tá", "pra", pausas naturais com "...", `!` e `?`). ZERO travessões "—", ZERO tom de palestra chata, ZERO "pare de rolar", ZERO promessa falsa de reconquista garantida.
 - `music_bed`: um de ["cinema_piano", "cinema_strings", "cinema_ambient", "cinema_epic"].
-- `caption`: legenda magnética de alta conversão com CTA "Comenta ZERO agora ou chama no WhatsApp da bio: {WHATSAPP_DISPLAY}." e 5 hashtags.
+- `caption`: primeira linha = pergunta provocativa que gera comentários + 2 frases de alto valor para salvamentos + CTA "Comenta ZERO agora ou chama no WhatsApp da bio: {WHATSAPP_DISPLAY}." + 5 hashtags.
 
 Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, scenes, caption.
 """
@@ -1210,8 +1244,8 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
                         parsed["caption"] = parsed["caption"].replace("—", "-").replace("link da bio", "WhatsApp da bio")
                         for sc in parsed["scenes"]:
                             sc["spoken"] = sc["spoken"].replace("—", ",")
-                        print(f"História cinema v5 ({target_audience}) criada via Gemini ({model})!")
-                        return assign_fresh_broll(parsed, history)
+                        print(f"História animada v7 ({target_audience}) criada via Gemini ({model})!")
+                        return _ensure_product_in_story(assign_fresh_broll(parsed, history))
                 except Exception as exc:
                     print(f"Aviso Gemini história v5 ({model}, #{attempt+1}): {exc}")
                     time.sleep(1.5)
@@ -1219,7 +1253,7 @@ Retorne APENAS JSON válido com: topic, audience, music_bed, emotion_direction, 
     pool = [s for s in CURATED_STORIES if s["audience"] == target_audience] or CURATED_STORIES
     recent_set = set(posted_topics[-8:])
     fresh = [s for s in pool if s["topic"] not in recent_set] or pool
-    return assign_fresh_broll(random.choice(fresh), history)
+    return _ensure_product_in_story(assign_fresh_broll(random.choice(fresh), history))
 
 
 def _postprocess_voice(raw_audio: Path, out_wav: Path) -> float:
@@ -1928,9 +1962,9 @@ def attach_bean_choreography(story: dict, timed_scenes: list[dict]) -> list[dict
                 "cam": "twist_push",
                 "speaker_idx": 0,
                 "actors": [
-                    {"role": protag, "x": 530, "y": 1205, "scale": 1.12, "anim": "phone_flip", "expr": "determined", "facing": 0, "fx": "red_x", "talking": True},
+                    {"role": protag, "x": 490, "y": 1205, "scale": 1.12, "anim": "use_product", "expr": "determined", "facing": 1, "fx": "lightbulb", "talking": True},
                 ],
-                "bubble": {"text": "Dessa vez... NÃO.", "x": 540, "y": 575, "tail": "down", "style": "dark", "delay": 0.28},
+                "bubble": {"text": "Abri o PDF Código Zero!", "x": 540, "y": 570, "tail": "down", "style": "dark", "delay": 0.28},
             })
         elif i == 5 or otype == "neuro_hud":
             row.update({
@@ -1949,10 +1983,10 @@ def attach_bean_choreography(story: dict, timed_scenes: list[dict]) -> list[dict
                 "cam": "payoff_pull",
                 "speaker_idx": 0,
                 "actors": [
-                    {"role": protag, "x": 385, "y": 1205, "scale": 1.08, "anim": "confident_rise", "expr": "confident", "facing": 1, "fx": "golden_aura", "talking": True},
-                    {"role": ex_role, "x": 820, "y": 1205, "scale": 0.85, "anim": "phone_stare", "expr": "shock", "facing": -1, "fx": "sweat", "talking": False},
+                    {"role": protag, "x": 355, "y": 1205, "scale": 1.06, "anim": "hold_product_cta", "expr": "confident", "facing": 1, "fx": "golden_aura", "talking": True},
+                    {"role": ex_role, "x": 825, "y": 1205, "scale": 0.84, "anim": "phone_stare", "expr": "shock", "facing": -1, "fx": "sweat", "talking": False},
                 ],
-                "bubble": {"text": "Voltei pra minha paz.", "x": 395, "y": 570, "tail": "down_left", "style": "light", "delay": 0.30},
+                "bubble": {"text": "14 dias no Código Zero!", "x": 385, "y": 565, "tail": "down_left", "style": "light", "delay": 0.30},
             })
         else:
             row.update({
@@ -1960,8 +1994,8 @@ def attach_bean_choreography(story: dict, timed_scenes: list[dict]) -> list[dict
                 "cam": "payoff_pull",
                 "speaker_idx": 0,
                 "actors": [
-                    {"role": "mentor", "x": 335, "y": 1208, "scale": 0.98, "anim": "cta_point", "expr": "wink", "facing": 1, "fx": "golden_aura", "talking": True},
-                    {"role": protag, "x": 745, "y": 1208, "scale": 0.98, "anim": "confident_rise", "expr": "calm", "facing": -1, "fx": "none", "talking": False},
+                    {"role": "mentor", "x": 310, "y": 1208, "scale": 0.96, "anim": "hold_product_cta", "expr": "wink", "facing": 1, "fx": "golden_aura", "talking": True},
+                    {"role": protag, "x": 765, "y": 1208, "scale": 0.96, "anim": "confident_rise", "expr": "calm", "facing": -1, "fx": "none", "talking": False},
                 ],
                 "bubble": None,
             })
