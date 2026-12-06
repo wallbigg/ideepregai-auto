@@ -2785,6 +2785,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Zephyr"
+    },
+    {
+      "date": "2026-12-06 09:02 UTC",
+      "topic": "As 23:40 que Quase Custaram 14 Dias do Mateus (História Masculino #05)",
+      "audience": "masculino",
+      "voice_gender": "masculino",
+      "music_bed": "cinema_ambient.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Charon"
     }
   ]
 }
