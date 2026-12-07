@@ -2835,6 +2835,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Charon"
+    },
+    {
+      "date": "2026-12-07 09:58 UTC",
+      "topic": "O Áudio de 4 Minutos que a Marina Não Enviou (História Feminino #02)",
+      "audience": "feminino",
+      "voice_gender": "feminino",
+      "music_bed": "cinema_strings.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "gemini-dub:gemini-2.5-flash-preview-tts",
+      "tts_voice": "Aoede+Orus"
     }
   ]
 }
