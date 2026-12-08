@@ -2855,6 +2855,16 @@
       "engine_version": "v7-bean-head-dubbing",
       "tts_engine": "gemini:gemini-2.5-flash-preview-tts",
       "tts_voice": "Puck"
+    },
+    {
+      "date": "2026-12-08 12:01 UTC",
+      "topic": "A Armadilha do 'Vamos Continuar Amigos' da Larissa (História Feminino #03)",
+      "audience": "feminino",
+      "voice_gender": "feminino",
+      "music_bed": "cinema_piano.mp3",
+      "engine_version": "v7-bean-head-dubbing",
+      "tts_engine": "edge-tts-multilingual",
+      "tts_voice": "pt-BR-ThalitaMultilingualNeural"
     }
   ]
 }
