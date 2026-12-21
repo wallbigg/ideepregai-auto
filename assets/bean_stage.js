@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
  * CÓDIGO ZERO — Studio 2D Bean-Head / Stickman Animation Engine (v7)
  * High-Fidelity 1080x1920 Canvas Renderer for HyperFrames (30fps deterministic)
  *
@@ -1949,7 +1949,7 @@
       const span = Math.max(0.8, sc.end - sc.start);
       const p = clamp(localT / span, 0, 1);
 
-      // Virtual Cinema Camera Transform (smooth Ken Burns + Twist Punch + Shake!)
+      // Virtual Cinema Camera Transform (smooth Ken Burns + V9 Micro-Punch Cuts + Loop Match-Cut!)
       const cam = sc.cam || "hook_mcu";
       let zoom = 1.0;
       let camX = 0;
@@ -1959,24 +1959,48 @@
       if (cam === "hook_mcu") {
         zoom = lerp(1.06, 1.15, easeInOutSine(p));
         camY = lerp(10, -18, p);
+        // Micro impact shake nos primeiros 0.18s do hook/loop para travar o scroll
+        if (scIdx === 0 && localT < 0.18) {
+          const d0 = 1 - localT / 0.18;
+          camX += Math.sin(localT * 95) * 9 * d0;
+          zoom += 0.04 * d0;
+        }
       } else if (cam === "two_shot_debate") {
-        zoom = lerp(1.0, 1.06, easeInOutSine(p));
-        camX = Math.sin(p * Math.PI) * 14;
+        zoom = lerp(1.0, 1.07, easeInOutSine(p));
+        camX = Math.sin(p * Math.PI) * 16;
       } else if (cam === "standoff_dutch") {
-        zoom = lerp(1.03, 1.13, easeInOutSine(p));
-        camRot = rad(lerp(-1.8, 1.4, easeInOutSine(p)));
+        zoom = lerp(1.03, 1.14, easeInOutSine(p));
+        camRot = rad(lerp(-1.9, 1.5, easeInOutSine(p)));
       } else if (cam === "twist_push") {
-        zoom = lerp(1.22, 1.06, easeOutCubic(clamp(localT / 0.45, 0, 1))) + p * 0.05;
+        zoom = lerp(1.24, 1.07, easeOutCubic(clamp(localT / 0.42, 0, 1))) + p * 0.05;
         if (localT < 0.28) {
           const decay = 1 - localT / 0.28;
           camX = Math.sin(localT * 85) * 16 * decay;
           camY = Math.cos(localT * 72) * 12 * decay;
         }
       } else if (cam === "payoff_pull") {
-        zoom = lerp(1.16, 1.02, easeOutCubic(p));
+        zoom = lerp(1.16, 1.03, easeOutCubic(p));
         camY = lerp(-24, 6, p);
       } else {
-        zoom = lerp(1.02, 1.09, p);
+        zoom = lerp(1.02, 1.10, p);
+      }
+
+      // V9 Micro-Punch Cut automático em cenas > 2.8s (mantém cadência de 14–16 batidas visuais em 38s!)
+      if (span > 2.8 && localT >= span * 0.52) {
+        const beatT = clamp((localT - span * 0.52) / 0.22, 0, 1);
+        zoom += 0.055 * easeOutCubic(beatT);
+        camX += (scIdx % 2 === 0 ? -12 : 12) * easeOutCubic(beatT);
+      }
+
+      // V9 Seamless Loop Match-Cut: últimos 0.36s convergem suavemente ao enquadramento do frame 0.00s
+      const loopTail = totalDur - t;
+      let loopBlend = 0;
+      if (posterAt >= totalDur - 0.05 && loopTail < 0.36 && loopTail >= 0) {
+        loopBlend = easeInOutSine(1 - loopTail / 0.36);
+        zoom = lerp(zoom, 1.06, loopBlend);
+        camX = lerp(camX, 0, loopBlend);
+        camY = lerp(camY, 10, loopBlend);
+        camRot = lerp(camRot, 0, loopBlend);
       }
 
       // Apply camera around hero stage pivot (W/2, 840)
@@ -2006,7 +2030,7 @@
 
       // 3. Comic Speech Bubble attached cleanly beside actor
       if (sc.bubble && sc.bubble.text) {
-        const bPop = easeOutBack(clamp((localT - (sc.bubble.delay || 0.22)) / 0.26, 0, 1));
+        const bPop = easeOutBack(clamp((localT - (sc.bubble.delay || 0.16)) / 0.22, 0, 1));
         drawSpeechBubble(
           ctx,
           sc.bubble.text,
@@ -2019,8 +2043,20 @@
       }
 
       ctx.restore(); // end camera
+
+      // Micro-brilho sutil nos cortes de cena (0.09s) para energia cinética de 1M views
+      if (scIdx > 0 && localT < 0.09) {
+        const flashA = (1 - localT / 0.09) * 0.14;
+        ctx.fillStyle = `rgba(255, 244, 214, ${flashA.toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (loopBlend > 0.05) {
+        ctx.fillStyle = `rgba(245, 183, 59, ${(loopBlend * 0.10).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
     };
   }
 
-  global.CZBeanStage = { createStageRenderer };
+  global.CZBeanStage = { createStageRenderer, drawBeanActor, drawWorld, drawImpactBurst, drawReactionEmblem, drawSmartphone };
 })(window);
+

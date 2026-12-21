@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Codigo Zero V13 — Multi-Shot Bean-Stickman Cinema Engine (Instagram Reels)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b14; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+<script src="bean_stage.js"></script>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  "use strict";
+  const W = 1080, H = 1920;
+  const INK = "#1b1222";
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const BS = window.CZBeanStage;
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1, x = clamp(t, 0, 1); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawStar(cx, cy, r, col = "#FFE27A") {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = col;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(3, r * 0.14);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : r * 0.32;
+      const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCrown(cx, cy, scale = 1, rot = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#F6C445";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-48, 22); ctx.lineTo(-56, -24); ctx.lineTo(-22, -2);
+    ctx.lineTo(0, -38); ctx.lineTo(22, -2); ctx.lineTo(56, -24); ctx.lineTo(48, 22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FF5470";
+    ctx.beginPath(); ctx.arc(0, 4, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  let CONFIG = { beats: [], totalDur: 34, voiceEnv: [] };
+  window.setConfig = function(cfg) { CONFIG = cfg; window.renderAt(0); };
+
+  function getEnergy(t) {
+    if (!CONFIG.voiceEnv || !CONFIG.voiceEnv.length) return 0.35;
+    return CONFIG.voiceEnv[clamp(Math.floor(t * 30), 0, CONFIG.voiceEnv.length - 1)];
+  }
+
+  function drawRichWorld(world, t, localT, grade = "dark") {
+    ctx.save();
+    ctx.translate(0, 125);
+    BS.drawWorld(ctx, world, t, localT, 0, 0, grade, "");
+    ctx.restore();
+    const topFill = ctx.createLinearGradient(0, 0, 0, 210);
+    const cols = {
+      golden_rise: ["#1c1324", "rgba(28,19,36,0)"],
+      cafe_split: ["#121a2d", "rgba(18,26,45,0)"],
+      phone_trap: ["#100c1c", "rgba(16,12,28,0)"],
+    };
+    const [c0, c1] = cols[world] || ["#0b1024", "rgba(11,16,36,0)"];
+    topFill.addColorStop(0, c0); topFill.addColorStop(1, c1);
+    ctx.fillStyle = topFill; ctx.fillRect(0, 0, W, 210);
+  }
+
+  function drawCleanNeuro(t) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#061520"); bg.addColorStop(0.55, "#0d2a3d"); bg.addColorStop(1, "#040c14");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(56,217,245,0.065)"; ctx.lineWidth = 2;
+    const step = 64, ox = (t * 18) % step;
+    for (let x = -ox; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    for (let wIdx = 0; wIdx < 2; wIdx++) {
+      ctx.save();
+      ctx.strokeStyle = wIdx === 0 ? "rgba(56,217,245,0.48)" : "rgba(246,196,69,0.42)";
+      ctx.lineWidth = 5; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16;
+      ctx.beginPath();
+      const baseY = 390 + wIdx * 135;
+      for (let x = 0; x <= W; x += 14) {
+        const ph = x * 0.018 - t * (5.5 + wIdx * 1.4);
+        const spike = Math.pow(Math.max(0, Math.sin(ph)), 6) * 65 * (wIdx === 0 ? -1 : 1);
+        const y = baseY + Math.sin(ph * 1.3) * 14 + spike;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    const fl = ctx.createLinearGradient(0, 1325, 0, H);
+    fl.addColorStop(0, "#0f2736"); fl.addColorStop(1, "#050c14");
+    ctx.fillStyle = fl; ctx.fillRect(0, 1325, W, H - 1325);
+    ctx.strokeStyle = "rgba(56,217,245,0.45)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, 1325); ctx.lineTo(W, 1325); ctx.stroke();
+  }
+
+  // =========================================================================
+  // 8 MULTI-SHOT SCENES V13 — ZERO TOP TEXT! HIGH CINEMA VARIETY!
+  // =========================================================================
+
+  // SHOT 1: EXTREME CLOSE-UP (ECU) — Rosto gigante do protag_m + luz azul pulsando + reflexo notificação nos olhos
+  function sceneEcuEyesNight(t, localT, dur, mouth) {
+    drawRichWorld("bedroom_night", t, localT, "dark");
+    const zoom = lerp(1.62, 1.84, easeOutCubic(localT / Math.max(1, dur)));
+    ctx.save();
+    ctx.translate(W / 2, 1080);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-540, -980);
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 540, y: 1330, scale: 1.34, anim: "phone_stare", expr: "shock", facing: 0 }, t, localT, mouth * 0.45, false);
+    ctx.restore();
+
+    // Pulso de luz azul do celular de baixo pra cima
+    const pulse = 0.25 + 0.14 * Math.sin(t * 7.5);
+    const glow = ctx.createRadialGradient(540, 1520, 40, 540, 1280, 620);
+    glow.addColorStop(0, `rgba(76,201,255,${pulse})`);
+    glow.addColorStop(1, "rgba(76,201,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    // Mini bolha de visto azul ✓✓ flutuando ao lado (NUNCA no topo!)
+    const by = 815 + Math.sin(t * 4.5) * 14;
+    ctx.save();
+    ctx.translate(815, by);
+    rr(-100, -40, 200, 76, 36);
+    ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#4CC9FF"; ctx.stroke();
+    ctx.font = "900 32px sans-serif"; ctx.fillStyle = "#4CC9FF";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✓✓  02:14", 0, 0);
+    ctx.restore();
+  }
+
+  // SHOT 2: EX NO HOLOFOTE + COROA DOURADA DE EGO vs PROTAGONISTA AFASTADO
+  function sceneExCrownEgo(t, localT, dur, mouth) {
+    drawRichWorld("cafe_split", t, localT, "dark");
+    const spot = ctx.createRadialGradient(690, 920, 30, 690, 920, 400);
+    spot.addColorStop(0, "rgba(246,196,69,0.34)");
+    spot.addColorStop(1, "rgba(246,196,69,0)");
+    ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
+
+    const z = lerp(1.02, 1.14, easeOutCubic(localT / Math.max(1, dur)));
+    ctx.save();
+    ctx.translate(W / 2, H * 0.54); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.54);
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 255, y: 1320, scale: 1.06, anim: "heartbreak", expr: "heartbreak", facing: 1 }, t, localT, 0, false);
+    BS.drawBeanActor(ctx, { role: "ex_f", x: 720, y: 1320, scale: 1.38, anim: "ego_smirk", expr: "smug", facing: -1 }, t, localT, mouth * 0.25, false);
+    drawCrown(720, 645 + Math.sin(t * 4.5) * 14, 1.35, Math.sin(t * 2.4) * 0.08);
+    ctx.restore();
+  }
+
+  // SHOT 3: POV 1ª PESSOA DO CELULAR + CÉREBRO ROSA PUXANDO O DEDO PARA ENVIAR "Oi..."
+  function scenePovPhoneBrain(t, localT, dur, mouth) {
+    drawRichWorld("phone_trap", t, localT, "dark");
+
+    // Celular gigante em POV no centro-esquerda
+    const shake = Math.sin(t * 26) * 4;
+    ctx.save();
+    ctx.translate(410 + shake, 960);
+    ctx.rotate(-0.04);
+    // Corpo do smartphone
+    rr(-235, -390, 470, 780, 56);
+    ctx.fillStyle = "#0F172A"; ctx.fill();
+    ctx.lineWidth = 10; ctx.strokeStyle = "#334155"; ctx.stroke();
+    // Tela
+    rr(-208, -355, 416, 710, 38);
+    ctx.fillStyle = "#0B141A"; ctx.fill();
+    // Header chat visual limpo (avatar bolinha + barra)
+    ctx.fillStyle = "#1F2C34";
+    rr(-208, -355, 416, 86, 36); ctx.fill();
+    ctx.fillStyle = "#FF5470";
+    ctx.beginPath(); ctx.arc(-150, -312, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#E2E8F0"; ctx.font = "900 28px sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("Ex  •  online", -112, -312);
+
+    // Balão digitado trêmulo
+    const dots = ".".repeat(1 + (Math.floor(t * 4) % 3));
+    rr(-178, 120, 275, 76, 28);
+    ctx.fillStyle = "#005C4B"; ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "800 28px sans-serif";
+    ctx.fillText("Oi, saudade" + dots, -152, 160);
+
+    // Botão Enviar pulsando em vermelho perigo
+    const bp = 1 + 0.12 * Math.sin(t * 14);
+    ctx.save();
+    ctx.translate(148, 158); ctx.scale(bp, bp);
+    ctx.fillStyle = "#FF5470";
+    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 30px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("➤", 2, 0);
+    ctx.restore();
+    ctx.restore();
+
+    // Cérebro Rosa travesso puxando para o botão enviar!
+    const bob = Math.sin(t * 6.5) * 20;
+    BS.drawBeanActor(ctx, { role: "brain", x: 820, y: 1210 + bob, scale: 1.62, expr: "smug" }, t, localT, 0.35 + mouth * 0.55, false);
+    BS.drawReactionEmblem(ctx, "lightbulb", 790, 690 + bob, t, localT);
+  }
+
+  // SHOT 4: NEUROCIÊNCIA + CAÇA-NÍQUEL DE DOPAMINA GIRANDO
+  function sceneNeuroSlotTrap(t, localT, dur, mouth) {
+    drawCleanNeuro(t);
+    // Caça-níquel animado no centro-alto (abaixo de y=430 -> topo limpo!)
+    const icons = ["💔", "📱", "⚡", "💬"];
+    const spin = Math.floor(t * 9);
+    ctx.save();
+    ctx.translate(540, 665);
+    rr(-205, -110, 410, 210, 32);
+    ctx.fillStyle = "#141A33"; ctx.fill();
+    ctx.lineWidth = 9; ctx.strokeStyle = "#F6C445"; ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const rx = -168 + i * 118;
+      rr(rx, -70, 98, 134, 18);
+      ctx.fillStyle = "#080D1B"; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#4CC9FF"; ctx.stroke();
+      ctx.font = "58px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(icons[(spin + i) % icons.length], rx + 49, -2);
+    }
+    ctx.restore();
+
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 330, y: 1320, scale: 1.28, anim: "typing_panic", expr: "anxious", facing: 1 }, t, localT, mouth * 0.3, false);
+    BS.drawBeanActor(ctx, { role: "brain", x: 770, y: 1240, scale: 1.48, expr: "smug" }, t, localT, 0.4 + mouth * 0.5, false);
+  }
+
+  // SHOT 5: A VIRADA DOURADA — SPEED LINES ANIME + CORRENTES ESTOURANDO + TRANSFORMAÇÃO NO AVATAR DO PERFIL!
+  function sceneChainSnapHero(t, localT, dur, mouth) {
+    drawRichWorld("golden_rise", t, localT, "warm");
+
+    // Anime speed lines radiantes
+    ctx.save();
+    ctx.translate(540, 920);
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + t * 0.35;
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(246,196,69,0.28)" : "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 4 + (i % 3) * 3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 260, Math.sin(a) * 260);
+      ctx.lineTo(Math.cos(a) * 1150, Math.sin(a) * 1150);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Correntes estourando pra fora nos primeiros 0.9s
+    const exp = easeOutCubic(clamp(localT / 0.85, 0, 1));
+    if (exp < 0.98) {
+      ctx.save();
+      ctx.globalAlpha = 1 - exp * 0.85;
+      BS.drawImpactBurst(ctx, 540, 940, 120 + exp * 280, "#F6C445");
+      for (let side of [-1, 1]) {
+        for (let k = 0; k < 3; k++) {
+          ctx.save();
+          ctx.translate(540 + side * (120 + exp * (260 + k * 110)), 940 + (k - 1) * 90 + exp * 80);
+          ctx.rotate(side * (0.4 + exp * 2.2 + k));
+          ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 14;
+          rr(-34, -18, 68, 36, 15); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Protagonista transforma no visual OFICIAL DO PERFIL (sueter preto gola V + brilhos dourados!)
+    const pop = lerp(1.22, 1.48, easeOutBack(clamp(localT / 0.55, 0, 1)));
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 540, y: 1345, scale: pop, anim: "confident_rise", expr: "confident", facing: 0 }, t, localT, mouth * 0.4, true);
+    drawStar(235, 690 + Math.sin(t * 5) * 16, 34);
+    drawStar(835, 650 + Math.cos(t * 4.5) * 16, 28);
+    drawStar(870, 825 + Math.sin(t * 6) * 12, 20);
+  }
+
+  // SHOT 6: SPLIT-SCREEN HORIZONTAL (DIA 7) — EM CIMA VOCÊ EM PAZ DOURADA / EMBAIXO EX PERDENDO A CERTEZA
+  function sceneSplitDay7(t, localT, dur, mouth) {
+    // Metade superior (y = 0..955): Você dourado calmo
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, 955); ctx.clip();
+    const topBg = ctx.createLinearGradient(0, 0, 0, 955);
+    topBg.addColorStop(0, "#1C1124"); topBg.addColorStop(0.65, "#61313D"); topBg.addColorStop(1, "#201325");
+    ctx.fillStyle = topBg; ctx.fillRect(0, 0, W, 955);
+    const sun = ctx.createRadialGradient(540, 740, 40, 540, 740, 450);
+    sun.addColorStop(0, "rgba(246,196,69,0.55)"); sun.addColorStop(1, "rgba(246,196,69,0)");
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, 955);
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 540, y: 945, scale: 1.18, anim: "confident_rise", expr: "confident", facing: 0 }, t, localT, mouth * 0.2, true);
+    drawStar(265, 520, 26); drawStar(815, 500, 24);
+    ctx.restore();
+
+    // Metade inferior (y = 965..1920): Ex no escuro olhando o celular sem entender nada
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 965, W, 955); ctx.clip();
+    const botBg = ctx.createLinearGradient(0, 965, 0, H);
+    botBg.addColorStop(0, "#081022"); botBg.addColorStop(1, "#040812");
+    ctx.fillStyle = botBg; ctx.fillRect(0, 965, W, 955);
+    BS.drawBeanActor(ctx, { role: "ex_f", x: 540, y: 1625, scale: 1.18, anim: "phone_stare", expr: "anxious", facing: 0 }, t, localT, 0.15, false);
+    BS.drawReactionEmblem(ctx, "sweat", 705, 1185, t, localT);
+    ctx.restore();
+
+    // Divisória luminosa dourada limpa no meio
+    ctx.save();
+    ctx.fillStyle = "#F6C445";
+    ctx.shadowColor = "#F6C445"; ctx.shadowBlur = 18;
+    ctx.fillRect(0, 954, W, 10);
+    ctx.restore();
+  }
+
+  // SHOT 7: COROA DE EGO VOANDO + EX EM CHOQUE TOTAL (? ? ?)
+  function sceneCrownFlyExShock(t, localT, dur, mouth) {
+    drawRichWorld("bedroom_night", t, localT, "dark");
+    const fly = easeOutCubic(clamp(localT / 1.1, 0, 1));
+    const z = lerp(1.06, 1.24, easeOutCubic(localT / Math.max(1, dur)));
+    ctx.save();
+    ctx.translate(W / 2, 1040); ctx.scale(z, z); ctx.translate(-W / 2, -1040);
+    BS.drawBeanActor(ctx, { role: "ex_f", x: 540, y: 1350, scale: 1.42, anim: "typing_panic", expr: "shock", facing: 0 }, t, localT, 0.55, false);
+    BS.drawReactionEmblem(ctx, "shock", 315, 760, t, localT);
+    BS.drawReactionEmblem(ctx, "sweat", 765, 740, t + 0.3, localT);
+    // Coroa voando longe girando!
+    drawCrown(540 + fly * 360, 680 - fly * 380, 1.3 - fly * 0.25, fly * 4.5);
+    ctx.restore();
+  }
+
+  // SHOT 8: GOLDEN RISE + NOTIFICAÇÃO "Oi, sumido..." + LOOP MATCH-CUT PERFEITO
+  function sceneGoldenLoopCta(t, localT, dur, mouth) {
+    drawRichWorld("golden_rise", t, localT, "warm");
+
+    // Aro dourado oficial do perfil pulsando atras do protagonista
+    ctx.save();
+    ctx.strokeStyle = "#F6C445";
+    ctx.lineWidth = 10;
+    ctx.shadowColor = "rgba(246,196,69,0.55)"; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(380, 980, 265, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    BS.drawBeanActor(ctx, { role: "protag_m", x: 380, y: 1345, scale: 1.40, anim: "confident_rise", expr: "confident", facing: 1 }, t, localT, mouth * 0.35, true);
+    BS.drawBeanActor(ctx, { role: "ex_f", x: 830, y: 1345, scale: 1.08, anim: "phone_stare", expr: "shock", facing: -1 }, t, localT, 0.2, false);
+    drawStar(150, 710 + Math.sin(t * 5) * 14, 30);
+    drawStar(585, 680 + Math.cos(t * 4) * 14, 24);
+
+    // Mini notificação vibrando perto da Ex (abaixo de y=520!)
+    const pop = easeOutBack(clamp((localT - 0.15) / 0.4, 0, 1));
+    ctx.save();
+    ctx.translate(770, 720); ctx.scale(pop, pop);
+    rr(-195, -52, 390, 104, 26);
+    ctx.fillStyle = "rgba(15,23,42,0.94)"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#F6C445"; ctx.stroke();
+    ctx.fillStyle = "#F6C445"; ctx.font = "900 22px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("Ex  •  agora", -165, -14);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "800 26px sans-serif";
+    ctx.fillText("\"Oi, sumido... tudo bem?\"", -165, 24);
+    ctx.restore();
+
+    // Selo dourado persuasivo na safe zone inferior (abaixo das legendas — topo 100% limpo!)
+    const ctaPop = easeOutBack(clamp((localT - 0.35) / 0.45, 0, 1));
+    ctx.save();
+    ctx.translate(540, 1615); ctx.scale(ctaPop, ctaPop);
+    rr(-335, -36, 670, 72, 36);
+    ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#F6C445"; ctx.stroke();
+    ctx.fillStyle = "#F6C445"; ctx.font = "900 26px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("PROTOCOLO 14 DIAS  •  DIAGNÓSTICO NA BIO", 0, 1);
+    ctx.restore();
+  }
+
+  const SCENES = {
+    ecu_eyes_night: sceneEcuEyesNight,
+    ex_crown_ego: sceneExCrownEgo,
+    pov_phone_brain: scenePovPhoneBrain,
+    neuro_slot_trap: sceneNeuroSlotTrap,
+    chain_snap_hero: sceneChainSnapHero,
+    split_day7: sceneSplitDay7,
+    crown_fly_ex_shock: sceneCrownFlyExShock,
+    golden_loop_cta: sceneGoldenLoopCta,
+  };
+
+  window.renderAt = function(t) {
+    const beats = CONFIG.beats || [];
+    let bi = 0;
+    for (let i = 0; i < beats.length; i++) {
+      if (t >= beats[i].start) bi = i;
+    }
+    const b = beats[bi] || { start: 0, end: 5, duration: 5, scene: "ecu_eyes_night" };
+    const localT = Math.max(0, t - b.start);
+    const dur = Math.max(0.5, b.duration || (b.end - b.start));
+    const mouth = getEnergy(t);
+
+    const fn = SCENES[b.scene] || sceneEcuEyesNight;
+    fn(t, localT, dur, mouth);
+
+    // Micro-flash cinético nos cortes de cena (0.08s) + cross-glow de loop nos ultimos 0.25s
+    if (bi > 0 && localT < 0.08) {
+      const a = (1 - localT / 0.08) * 0.20;
+      ctx.fillStyle = `rgba(255,248,225,${a.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    const rem = (CONFIG.totalDur || 34) - t;
+    if (rem < 0.25 && rem >= 0) {
+      const a = (1 - rem / 0.25) * 0.16;
+      ctx.fillStyle = `rgba(76,201,255,${a.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Vinheta cinematográfica sutil nas bordas
+    const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.36, W / 2, H / 2, H * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(0,0,0,0.40)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+  };
+})();
+</script>
+</body>
+</html>
