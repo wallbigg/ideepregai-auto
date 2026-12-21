@@ -685,8 +685,14 @@ def synthesize_voice_ptbr(ep: dict, out_wav: Path, local_voice: str = "") -> str
 
 def align_script_words(voice_wav: Path, ep: dict, whisper_size: str = "tiny") -> tuple[list[dict], list[dict]]:
     from faster_whisper import WhisperModel
+    # Decodifica direto via ffmpeg para float32 16kHz -> contorna bug PyAV av.open(metadata_errors)
+    raw_16k = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(voice_wav),
+        "-ar", "16000", "-ac", "1", "-f", "f32le", "pipe:1",
+    ])
+    audio_16k = np.frombuffer(raw_16k, dtype=np.float32).copy()
     wm = WhisperModel(whisper_size, device="cpu", compute_type="int8")
-    segs, _ = wm.transcribe(str(voice_wav), language="pt", word_timestamps=True, vad_filter=False)
+    segs, _ = wm.transcribe(audio_16k, language="pt", word_timestamps=True, vad_filter=False)
     asr = []
     for seg in segs:
         for w in (seg.words or []):
