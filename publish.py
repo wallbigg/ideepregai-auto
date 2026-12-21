@@ -199,8 +199,9 @@ def main() -> None:
     if not (IG_ACCESS_TOKEN and VIDEO_URL) or (
         not IG_ACCESS_TOKEN.startswith("IGA") and not IG_USER_ID
     ):
-        print("::warning::IG_USER_ID, IG_ACCESS_TOKEN ou VIDEO_PUBLIC_URL ausentes. Pulando publicação automática.")
-        sys.exit(0)
+        print("::error::IG_USER_ID, IG_ACCESS_TOKEN ou VIDEO_PUBLIC_URL ausentes em Settings -> Secrets -> Actions.")
+        _append_summary(["### ❌ Instagram Reels — Secrets Ausentes", "- Configure `IG_ACCESS_TOKEN` (e `IG_USER_ID`) em **Settings → Secrets → Actions**."])
+        sys.exit(1)
 
     target_id = IG_USER_ID
     if not target_id and IG_ACCESS_TOKEN.startswith("IGA"):
@@ -257,7 +258,7 @@ def main() -> None:
     print("Publicado no Instagram! Media ID:", pub["id"])
     PUBLISHED_MARKER.write_text(str(pub["id"]), encoding="utf-8")
     _append_summary([
-        "### ✅ Instagram Reels Publicado (Cinema v6 Blindado)",
+        "### ✅ Instagram Reels Publicado (V13 Bean-Stickman PT-BR)",
         f"- **Media ID:** `{pub['id']}`",
         f"- **Cota Meta 24h antes do envio:** `{quota_label}`",
     ])

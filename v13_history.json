@@ -1,0 +1,41 @@
+{
+  "used_ids": [
+    "v13_01_dia11",
+    "v13_02_cerebro_2h",
+    "v13_03_migalha_3s",
+    "v13_04_stories_armadilha",
+    "v13_05_textao_encerramento"
+  ],
+  "runs": [
+    {
+      "id": "v13_01_dia11",
+      "at": "2026-12-09T18:00:00+00:00",
+      "tts": "manual-ig-ptbr",
+      "dur": 30.5
+    },
+    {
+      "id": "v13_02_cerebro_2h",
+      "at": "2026-12-09T18:30:00+00:00",
+      "tts": "manual-ig-ptbr",
+      "dur": 30.8
+    },
+    {
+      "id": "v13_03_migalha_3s",
+      "at": "2026-12-09T19:42:16+00:00",
+      "tts": "local:v13_03_migalha_3s_ptbr.wav",
+      "dur": 30.14
+    },
+    {
+      "id": "v13_04_stories_armadilha",
+      "at": "2026-12-09T19:45:33+00:00",
+      "tts": "local:v13_04_stories_armadilha_ptbr.wav",
+      "dur": 31.21
+    },
+    {
+      "id": "v13_05_textao_encerramento",
+      "at": "2026-12-09T19:49:18+00:00",
+      "tts": "local:v13_05_textao_encerramento_ptbr.wav",
+      "dur": 31.76
+    }
+  ]
+}
