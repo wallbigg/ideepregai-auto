@@ -5,7 +5,8 @@
     "v13_03_migalha_3s",
     "v13_04_stories_armadilha",
     "v13_05_textao_encerramento",
-    "v13_06_vamos_ser_amigos"
+    "v13_06_vamos_ser_amigos",
+    "v13_07_curtida_madrugada"
   ],
   "runs": [
     {
@@ -43,6 +44,12 @@
       "at": "2026-12-21T12:54:15.410217+00:00",
       "tts": "studio-chatterbox-ptbr:v13_06_vamos_ser_amigos.mp3",
       "dur": 38.96
+    },
+    {
+      "id": "v13_07_curtida_madrugada",
+      "at": "2026-12-21T22:11:35.973735+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_07_curtida_madrugada.mp3",
+      "dur": 36.26
     }
   ]
 }
