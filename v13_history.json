@@ -4,7 +4,8 @@
     "v13_02_cerebro_2h",
     "v13_03_migalha_3s",
     "v13_04_stories_armadilha",
-    "v13_05_textao_encerramento"
+    "v13_05_textao_encerramento",
+    "v13_06_vamos_ser_amigos"
   ],
   "runs": [
     {
@@ -36,6 +37,12 @@
       "at": "2026-12-09T19:49:18+00:00",
       "tts": "local:v13_05_textao_encerramento_ptbr.wav",
       "dur": 31.76
+    },
+    {
+      "id": "v13_06_vamos_ser_amigos",
+      "at": "2026-12-21T12:54:15.410217+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_06_vamos_ser_amigos.mp3",
+      "dur": 38.96
     }
   ]
 }
