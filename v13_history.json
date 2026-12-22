@@ -6,7 +6,8 @@
     "v13_04_stories_armadilha",
     "v13_05_textao_encerramento",
     "v13_06_vamos_ser_amigos",
-    "v13_07_curtida_madrugada"
+    "v13_07_curtida_madrugada",
+    "v13_08_efeito_zeigarnik"
   ],
   "runs": [
     {
@@ -50,6 +51,12 @@
       "at": "2026-12-21T22:11:35.973735+00:00",
       "tts": "studio-chatterbox-ptbr:v13_07_curtida_madrugada.mp3",
       "dur": 36.26
+    },
+    {
+      "id": "v13_08_efeito_zeigarnik",
+      "at": "2026-12-22T06:54:17.125533+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_08_efeito_zeigarnik.mp3",
+      "dur": 38.54
     }
   ]
 }
