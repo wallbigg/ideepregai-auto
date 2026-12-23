@@ -8,7 +8,8 @@
     "v13_06_vamos_ser_amigos",
     "v13_07_curtida_madrugada",
     "v13_08_efeito_zeigarnik",
-    "v13_09_recaida_dia9"
+    "v13_09_recaida_dia9",
+    "v13_10_stalkear_perfil"
   ],
   "runs": [
     {
@@ -64,6 +65,12 @@
       "at": "2026-12-22T20:30:48.245015+00:00",
       "tts": "studio-chatterbox-ptbr:v13_09_recaida_dia9.mp3",
       "dur": 38.01
+    },
+    {
+      "id": "v13_10_stalkear_perfil",
+      "at": "2026-12-23T06:19:07.610532+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_10_stalkear_perfil.mp3",
+      "dur": 37.9
     }
   ]
 }
