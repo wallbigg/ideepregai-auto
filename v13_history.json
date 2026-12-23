@@ -9,7 +9,8 @@
     "v13_07_curtida_madrugada",
     "v13_08_efeito_zeigarnik",
     "v13_09_recaida_dia9",
-    "v13_10_stalkear_perfil"
+    "v13_10_stalkear_perfil",
+    "v13_11_silencio_alto_valor"
   ],
   "runs": [
     {
@@ -71,6 +72,12 @@
       "at": "2026-12-23T06:19:07.610532+00:00",
       "tts": "studio-chatterbox-ptbr:v13_10_stalkear_perfil.mp3",
       "dur": 37.9
+    },
+    {
+      "id": "v13_11_silencio_alto_valor",
+      "at": "2026-12-23T20:03:43.064564+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_11_silencio_alto_valor.mp3",
+      "dur": 35.61
     }
   ]
 }
