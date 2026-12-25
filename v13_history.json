@@ -12,7 +12,8 @@
     "v13_10_stalkear_perfil",
     "v13_11_silencio_alto_valor",
     "v13_12_desculpa_objeto",
-    "v13_13_ex_novo_alguem"
+    "v13_13_ex_novo_alguem",
+    "v13_14_ex_bloqueou_voce"
   ],
   "runs": [
     {
@@ -92,6 +93,12 @@
       "at": "2026-12-24T20:05:01.587970+00:00",
       "tts": "studio-chatterbox-ptbr:v13_13_ex_novo_alguem.mp3",
       "dur": 36.53
+    },
+    {
+      "id": "v13_14_ex_bloqueou_voce",
+      "at": "2026-12-25T00:25:16.336378+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_14_ex_bloqueou_voce.mp3",
+      "dur": 35.05
     }
   ]
 }
