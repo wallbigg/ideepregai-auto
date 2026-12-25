@@ -13,7 +13,8 @@
     "v13_11_silencio_alto_valor",
     "v13_12_desculpa_objeto",
     "v13_13_ex_novo_alguem",
-    "v13_14_ex_bloqueou_voce"
+    "v13_14_ex_bloqueou_voce",
+    "v13_15_visto_por_ultimo"
   ],
   "runs": [
     {
@@ -99,6 +100,12 @@
       "at": "2026-12-25T00:25:16.336378+00:00",
       "tts": "studio-chatterbox-ptbr:v13_14_ex_bloqueou_voce.mp3",
       "dur": 35.05
+    },
+    {
+      "id": "v13_15_visto_por_ultimo",
+      "at": "2026-12-25T06:47:17.789180+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_15_visto_por_ultimo.mp3",
+      "dur": 36.15
     }
   ]
 }
