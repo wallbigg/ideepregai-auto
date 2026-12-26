@@ -16,7 +16,8 @@
     "v13_14_ex_bloqueou_voce",
     "v13_15_visto_por_ultimo",
     "v13_16_domingo_noite",
-    "v13_17_ex_pede_tempo"
+    "v13_17_ex_pede_tempo",
+    "v13_18_sonhar_com_ex"
   ],
   "runs": [
     {
@@ -120,6 +121,12 @@
       "at": "2026-12-26T00:17:57.157832+00:00",
       "tts": "studio-chatterbox-ptbr:v13_17_ex_pede_tempo.mp3",
       "dur": 37.02
+    },
+    {
+      "id": "v13_18_sonhar_com_ex",
+      "at": "2026-12-26T06:16:39.880556+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_18_sonhar_com_ex.mp3",
+      "dur": 38.8
     }
   ]
 }
