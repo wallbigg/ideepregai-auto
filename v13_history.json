@@ -18,7 +18,8 @@
     "v13_16_domingo_noite",
     "v13_17_ex_pede_tempo",
     "v13_18_sonhar_com_ex",
-    "v13_19_status_indireta"
+    "v13_19_status_indireta",
+    "v13_20_ex_olhando_stories"
   ],
   "runs": [
     {
@@ -134,6 +135,12 @@
       "at": "2026-12-26T18:59:58.649545+00:00",
       "tts": "studio-chatterbox-ptbr:v13_19_status_indireta.mp3",
       "dur": 36.96
+    },
+    {
+      "id": "v13_20_ex_olhando_stories",
+      "at": "2026-12-26T23:49:27.379232+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_20_ex_olhando_stories.mp3",
+      "dur": 34.14
     }
   ]
 }
