@@ -20,7 +20,8 @@
     "v13_18_sonhar_com_ex",
     "v13_19_status_indireta",
     "v13_20_ex_olhando_stories",
-    "v13_21_culpa_pos_termino"
+    "v13_21_culpa_pos_termino",
+    "v13_22_mensagem_apagada"
   ],
   "runs": [
     {
@@ -148,6 +149,12 @@
       "at": "2026-12-27T06:03:06.891049+00:00",
       "tts": "studio-chatterbox-ptbr:v13_21_culpa_pos_termino.mp3",
       "dur": 37.9
+    },
+    {
+      "id": "v13_22_mensagem_apagada",
+      "at": "2026-12-27T19:00:28.017963+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_22_mensagem_apagada.mp3",
+      "dur": 36.34
     }
   ]
 }
