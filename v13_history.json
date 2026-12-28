@@ -23,7 +23,8 @@
     "v13_21_culpa_pos_termino",
     "v13_22_mensagem_apagada",
     "v13_23_aniversario_ex",
-    "v13_24_ciclo_dopamina"
+    "v13_24_ciclo_dopamina",
+    "v13_25_ex_arrependido_sinais"
   ],
   "runs": [
     {
@@ -169,6 +170,12 @@
       "at": "2026-12-28T07:00:36.854738+00:00",
       "tts": "studio-chatterbox-ptbr:v13_24_ciclo_dopamina.mp3",
       "dur": 36.96
+    },
+    {
+      "id": "v13_25_ex_arrependido_sinais",
+      "at": "2026-12-28T23:54:51.444631+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_25_ex_arrependido_sinais.mp3",
+      "dur": 36.48
     }
   ]
 }
