@@ -21,7 +21,8 @@
     "v13_19_status_indireta",
     "v13_20_ex_olhando_stories",
     "v13_21_culpa_pos_termino",
-    "v13_22_mensagem_apagada"
+    "v13_22_mensagem_apagada",
+    "v13_23_aniversario_ex"
   ],
   "runs": [
     {
@@ -155,6 +156,12 @@
       "at": "2026-12-27T19:00:28.017963+00:00",
       "tts": "studio-chatterbox-ptbr:v13_22_mensagem_apagada.mp3",
       "dur": 36.34
+    },
+    {
+      "id": "v13_23_aniversario_ex",
+      "at": "2026-12-28T00:03:49.523140+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_23_aniversario_ex.mp3",
+      "dur": 35.03
     }
   ]
 }
