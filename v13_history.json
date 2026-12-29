@@ -24,7 +24,8 @@
     "v13_22_mensagem_apagada",
     "v13_23_aniversario_ex",
     "v13_24_ciclo_dopamina",
-    "v13_25_ex_arrependido_sinais"
+    "v13_25_ex_arrependido_sinais",
+    "v13_26_primeiras_72h"
   ],
   "runs": [
     {
@@ -176,6 +177,12 @@
       "at": "2026-12-28T23:54:51.444631+00:00",
       "tts": "studio-chatterbox-ptbr:v13_25_ex_arrependido_sinais.mp3",
       "dur": 36.48
+    },
+    {
+      "id": "v13_26_primeiras_72h",
+      "at": "2026-12-29T07:27:56.373368+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_26_primeiras_72h.mp3",
+      "dur": 39.39
     }
   ]
 }
