@@ -25,7 +25,8 @@
     "v13_23_aniversario_ex",
     "v13_24_ciclo_dopamina",
     "v13_25_ex_arrependido_sinais",
-    "v13_26_primeiras_72h"
+    "v13_26_primeiras_72h",
+    "v13_27_nao_mendigar_atencao"
   ],
   "runs": [
     {
@@ -183,6 +184,12 @@
       "at": "2026-12-29T07:27:56.373368+00:00",
       "tts": "studio-chatterbox-ptbr:v13_26_primeiras_72h.mp3",
       "dur": 39.39
+    },
+    {
+      "id": "v13_27_nao_mendigar_atencao",
+      "at": "2026-12-29T21:23:05.414383+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_27_nao_mendigar_atencao.mp3",
+      "dur": 36.08
     }
   ]
 }
