@@ -27,7 +27,8 @@
     "v13_25_ex_arrependido_sinais",
     "v13_26_primeiras_72h",
     "v13_27_nao_mendigar_atencao",
-    "v13_28_fotos_antigas"
+    "v13_28_fotos_antigas",
+    "v13_29_ex_frio_mensagens"
   ],
   "runs": [
     {
@@ -197,6 +198,12 @@
       "at": "2026-12-30T06:52:52.857486+00:00",
       "tts": "studio-chatterbox-ptbr:v13_28_fotos_antigas.mp3",
       "dur": 37.61
+    },
+    {
+      "id": "v13_29_ex_frio_mensagens",
+      "at": "2026-12-30T20:52:05.628011+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_29_ex_frio_mensagens.mp3",
+      "dur": 38.23
     }
   ]
 }
