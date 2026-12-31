@@ -211,6 +211,12 @@
       "at": "2026-12-31T06:53:31.429567+00:00",
       "tts": "studio-chatterbox-ptbr:v13_30_dia14_virada.mp3",
       "dur": 37.39
+    },
+    {
+      "id": "v13_01_dia11",
+      "at": "2026-12-31T21:00:52.539514+00:00",
+      "tts": "edge-dynamic:pt-BR-AntonioNeural",
+      "dur": 43.97
     }
   ]
 }
