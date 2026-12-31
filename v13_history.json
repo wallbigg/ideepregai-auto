@@ -28,7 +28,8 @@
     "v13_26_primeiras_72h",
     "v13_27_nao_mendigar_atencao",
     "v13_28_fotos_antigas",
-    "v13_29_ex_frio_mensagens"
+    "v13_29_ex_frio_mensagens",
+    "v13_30_dia14_virada"
   ],
   "runs": [
     {
@@ -204,6 +205,12 @@
       "at": "2026-12-30T20:52:05.628011+00:00",
       "tts": "studio-chatterbox-ptbr:v13_29_ex_frio_mensagens.mp3",
       "dur": 38.23
+    },
+    {
+      "id": "v13_30_dia14_virada",
+      "at": "2026-12-31T06:53:31.429567+00:00",
+      "tts": "studio-chatterbox-ptbr:v13_30_dia14_virada.mp3",
+      "dur": 37.39
     }
   ]
 }
