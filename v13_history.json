@@ -217,6 +217,12 @@
       "at": "2026-12-31T21:00:52.539514+00:00",
       "tts": "edge-dynamic:pt-BR-AntonioNeural",
       "dur": 43.97
+    },
+    {
+      "id": "v13_02_cerebro_2h",
+      "at": "2027-01-01T07:18:48.445203+00:00",
+      "tts": "edge-dynamic:pt-BR-AntonioNeural",
+      "dur": 38.71
     }
   ]
 }
