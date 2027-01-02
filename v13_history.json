@@ -229,6 +229,12 @@
       "at": "2027-01-02T07:00:35.077591+00:00",
       "tts": "edge-dynamic:pt-BR-AntonioNeural",
       "dur": 39.8
+    },
+    {
+      "id": "v13_04_stories_armadilha",
+      "at": "2027-01-02T19:33:52.463900+00:00",
+      "tts": "edge-dynamic:pt-BR-AntonioNeural",
+      "dur": 37.92
     }
   ]
 }
